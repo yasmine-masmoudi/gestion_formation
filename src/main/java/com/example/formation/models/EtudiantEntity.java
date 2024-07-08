@@ -14,34 +14,34 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class EtudiantEntity implements Serializable {
+public class EtudiantEntity {
 
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
     private Long id;
 
-    @Column(nullable = false)
+    @Column
     private String nom;
 
-    @Column(nullable = false)
+    @Column
     private  String prenom;
 
-    @Column(nullable = false)
+    @Column
     private int num_tel;
 
-    @Column(nullable = false)
+    @Column
     private  String email;
 
-    @Column(nullable = false)
+    @Column
     private String statut;
 
-    @Column(nullable = false)
+    @Column
     private Date date_creation;
 
-    @Column(nullable = false)
+    @Column
     private Date date_modification;
 
-    @Column(nullable = false)
+    @Column
     private Date date_archivage;
 
     @OneToMany(mappedBy = "etudiant",fetch = FetchType.EAGER,cascade = CascadeType.ALL)

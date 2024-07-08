@@ -12,25 +12,23 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AdminEntity implements Serializable {
+public class AdminEntity {
 
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
     private Long id;
 
-    @Column(nullable = false)
+    @Column
     private String nom;
 
-    @Column(nullable = false)
+    @Column
     private  String prenom;
 
-    @Column(nullable = false)
+    @Column
     private String email;
 
-    @Column(nullable = false)
+    @Column
     private String mot_de_passe;
-
-
 }
 
 

@@ -13,31 +13,31 @@ import java.sql.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class TrancheEntity implements Serializable {
+public class TrancheEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    @Column(nullable = false)
+    @Column
     private double valeur;
 
-    @Column(nullable = false)
+    @Column
     private String type;
 
-    @Column(nullable = false)
+    @Column
     private String statut;
 
-    @Column(nullable = false)
+    @Column
     private Date date;
 
-    @Column(nullable = false)
+    @Column
     private Date date_creation;
 
-    @Column(nullable = false)
+    @Column
     private Date date_modification;
 
-    @Column(nullable = false)
+    @Column
     private Date date_archivage;
 
     @ManyToOne

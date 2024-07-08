@@ -6,7 +6,7 @@ import jakarta.persistence.Embeddable;
 import java.io.Serializable;
 
 @Embeddable
-public class PresenceEtudiantKey implements Serializable {
+public class PresenceEtudiantKey {
 
     @Column(name = "seance_id")
     private Long seance_id;

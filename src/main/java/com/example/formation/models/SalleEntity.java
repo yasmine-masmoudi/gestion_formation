@@ -13,16 +13,16 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SalleEntity implements Serializable {
+public class SalleEntity {
 
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
     private Long id;
 
-    @Column(nullable = false)
+    @Column
     private int capacite;
 
-    @Column(nullable = false)
+    @Column
     private boolean disponibilite;
 
     @OneToMany(mappedBy = "salle",fetch = FetchType.LAZY,cascade = CascadeType.ALL)

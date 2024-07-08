@@ -5,7 +5,7 @@ import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
 @Embeddable
-public class InscriptionKey implements Serializable {
+public class InscriptionKey  {
 
     @Column(name = "inst_formation_id")
     private Long inst_formation_id;

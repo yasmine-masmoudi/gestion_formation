@@ -14,37 +14,37 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class FormateurEntity implements Serializable {
+public class FormateurEntity {
 
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
     private Long id;
 
-    @Column(nullable = false)
+    @Column
     private String nom;
 
-    @Column(nullable = false)
+    @Column
     private  String prenom;
 
-    @Column(nullable = false)
+    @Column
     private int num_tel;
 
-    @Column(nullable = false)
+    @Column
     private  String email;
 
-    @Column(nullable = false)
+    @Column
     private String specialité;
 
-    @Column(nullable = false)
+    @Column
     private String statut;
 
-    @Column(nullable = false)
+    @Column
     private Date date_creation;
 
-    @Column(nullable = false)
+    @Column
     private Date date_modification;
 
-    @Column(nullable = false)
+    @Column
     private Date date_archivage;
 
     @OneToMany(mappedBy = "formateur",fetch = FetchType.LAZY,cascade = CascadeType.ALL)

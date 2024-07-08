@@ -11,11 +11,11 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PresenceEtudiantEntity implements Serializable {
+public class PresenceEtudiantEntity {
     @EmbeddedId
     private PresenceEtudiantKey id;
 
-    @Column(nullable = false)
+    @Column
     private boolean presence;
 
     @ManyToOne()

@@ -14,19 +14,18 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class InscriptionEntity implements Serializable {
+public class InscriptionEntity {
 
     @EmbeddedId
     private InscriptionKey id;
 
-    @Column(nullable = false)
+    @Column
     private Date date_inscri;
 
-    @Column(nullable = false)
+    @Column
     private double montant_complet;
 
-    @Column(nullable = false)
-    private double som_tranches;
+    @Column    private double som_tranches;
 
     @ManyToOne()
     @MapsId("etudiant_id")

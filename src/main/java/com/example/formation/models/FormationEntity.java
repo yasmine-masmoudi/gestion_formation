@@ -14,7 +14,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class FormationEntity implements Serializable {
+public class FormationEntity {
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
     private Long id;
@@ -25,19 +25,18 @@ public class FormationEntity implements Serializable {
     @Column
     private String niveau;
 
-    @Column
     private  String description;
 
-    @Column(nullable = false)
+    @Column
     private String statut;
 
-    @Column(nullable = false)
+    @Column
     private Date date_creation;
 
-    @Column(nullable = false)
+    @Column
     private Date date_modification;
 
-    @Column(nullable = false)
+    @Column
     private Date date_archivage;
 
     @OneToMany(mappedBy = "formation",fetch = FetchType.LAZY,cascade = CascadeType.ALL)

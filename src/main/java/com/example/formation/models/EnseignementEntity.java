@@ -1,13 +1,18 @@
 package com.example.formation.models;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import java.io.Serializable;
 import java.util.List;
-
+@Data
 @Entity
 @Table
+@AllArgsConstructor
+@NoArgsConstructor
 @ToString
 public class EnseignementEntity implements Serializable {
 
@@ -32,10 +37,10 @@ public class EnseignementEntity implements Serializable {
     private MatiereEntity matiere;
 
 
-    @Column(nullable = false)
+    @Column
     private int nbre_heures;
 
-    @Column(nullable = false)
+    @Column
     private double prix_heures;
 
     @OneToMany(mappedBy = "enseignement",fetch = FetchType.EAGER,cascade = CascadeType.ALL)

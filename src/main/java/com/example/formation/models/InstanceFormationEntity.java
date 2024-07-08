@@ -14,40 +14,40 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class InstanceFormationEntity implements Serializable {
+public class InstanceFormationEntity {
 
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
     private Long id;
 
-    @Column(nullable = false)
+    @Column
     private double prix;
 
-    @Column(nullable = false)
+    @Column
     private int nbre_heures;
 
-    @Column(nullable = false)
+    @Column
     private int session;
 
-    @Column(nullable = false)
+    @Column
     private double som_depenses;
 
-    @Column(nullable = false)
+    @Column
     private Date debut;
 
-    @Column(nullable = false)
+    @Column
     private  Date fin;
 
-    @Column(nullable = false)
+    @Column
     private String statut;
 
-    @Column(nullable = false)
+    @Column
     private Date date_creation;
 
-    @Column(nullable = false)
+    @Column
     private Date date_modification;
 
-    @Column(nullable = false)
+    @Column
     private Date date_archivage;
 
     @OneToMany(mappedBy = "instanceFormation",fetch = FetchType.EAGER,cascade = CascadeType.ALL)

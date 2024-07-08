@@ -1,11 +1,12 @@
 package com.example.formation.models;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.io.Serializable;
-
+@Data
 @Embeddable
-public class EnseignementKey implements Serializable {
+public class EnseignementKey  {
 
     @Column(name = "inst_formation_id")
     private Long inst_formation_id;
