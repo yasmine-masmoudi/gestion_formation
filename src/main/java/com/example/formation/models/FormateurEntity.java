@@ -27,7 +27,7 @@ public class FormateurEntity {
     private  String prenom;
 
     @Column
-    private int num_tel;
+    private String num_tel;
 
     @Column
     private  String email;
