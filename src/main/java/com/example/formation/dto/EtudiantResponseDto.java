@@ -1,0 +1,20 @@
+package com.example.formation.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class EtudiantResponseDto {
+
+    private Long id;
+    private String nom;
+    private  String prenom;
+    private int num_tel;
+    private  String email;
+    private String statut;
+
+
+}
