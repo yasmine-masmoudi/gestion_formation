@@ -33,7 +33,7 @@ public class EtudiantEntity {
     private  String email;
 
     @Column
-    private String statut;
+    private String statut ="actif";
 
     @Column
     private Date date_creation;
