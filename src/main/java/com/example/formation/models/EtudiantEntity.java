@@ -35,12 +35,15 @@ public class EtudiantEntity {
     @Column
     private String statut ="actif";
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column
     private Date date_creation;
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column
     private Date date_modification;
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column
     private Date date_archivage;
 
