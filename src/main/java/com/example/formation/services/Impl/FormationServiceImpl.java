@@ -3,8 +3,12 @@ package com.example.formation.services.Impl;
 import com.example.formation.dao.FormationDao;
 import com.example.formation.models.FormationEntity;
 import com.example.formation.services.fascade.FormationService;
+import jakarta.transaction.Transactional;
 
+import java.time.*;
 import java.util.List;
+
+import java.time.LocalDate;
 
 public class FormationServiceImpl implements FormationService{
     FormationDao formationDao;
@@ -19,6 +23,28 @@ public class FormationServiceImpl implements FormationService{
         {
             throw new IllegalArgumentException("Titre de formation est obligatoire");
         }
+        List<FormationEntity> existingFormation = formationDao.findByTitre(formation.getTitre());
+        if (existingFormation != null && !existingFormation.isEmpty()) {
+            throw new IllegalArgumentException("Une formation avec ce nom existe déjà.");
+
+
+        }
+
+
+
+
+        if (formation.getDate_creation().toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
+                .isBefore(LocalDate.now(Clock.systemUTC()))) {
+            throw new IllegalArgumentException("Formation date cannot be earlier than the current date");
+        }
+        
+
+
+
+
+
         return formationDao.save(formation);
     }
 
@@ -45,16 +71,18 @@ public class FormationServiceImpl implements FormationService{
     }
 
     @Override
-    public void deleteFormation(Long id) {
-
-        {
-            formationDao.deleteById(id.longValue());
+    @Transactional
+    public void deleteFormationById(Long id) {
+        if (!formationDao.existsById(id)) {
+            throw new IllegalArgumentException("Formation with id " + id + " does not exist");
         }
-
+        formationDao.deleteById(id);
     }
 
     @Override
     public List<FormationEntity>findbyniveau(String niveau) {
          return formationDao.findByniveau(niveau);
     }
+
+
 }
