@@ -13,4 +13,6 @@ public class EtudiantRequestDto {
     private String nom;
     private  String prenom;
     private int num_tel;
+    private  String email;
+
 }
