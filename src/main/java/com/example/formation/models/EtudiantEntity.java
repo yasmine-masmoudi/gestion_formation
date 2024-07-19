@@ -33,14 +33,17 @@ public class EtudiantEntity {
     private  String email;
 
     @Column
-    private String statut;
+    private String statut ="actif";
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column
     private Date date_creation;
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column
     private Date date_modification;
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column
     private Date date_archivage;
 
