@@ -39,7 +39,7 @@ public class FormationServiceImpl implements FormationService{
                 .isBefore(LocalDate.now(Clock.systemUTC()))) {
             throw new IllegalArgumentException("Formation date cannot be earlier than the current date");
         }
-        
+
 
 
 
@@ -71,18 +71,21 @@ public class FormationServiceImpl implements FormationService{
     }
 
     @Override
-    @Transactional
-    public void deleteFormationById(Long id) {
+    public void deleteFormation(Long id) {
         if (!formationDao.existsById(id)) {
             throw new IllegalArgumentException("Formation with id " + id + " does not exist");
         }
         formationDao.deleteById(id);
     }
+}
 
-    @Override
-    public List<FormationEntity>findbyniveau(String niveau) {
-         return formationDao.findByniveau(niveau);
-    }
+
+
+
+@Override
+public List<FormationEntity>findbyniveau(String niveau) {
+    return formationDao.findByniveau(niveau);
+}
 
 
 }
