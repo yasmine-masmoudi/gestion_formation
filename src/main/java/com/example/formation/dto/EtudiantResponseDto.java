@@ -12,7 +12,7 @@ public class EtudiantResponseDto {
     private Long id;
     private String nom;
     private  String prenom;
-    private int num_tel;
+    private String num_tel;
     private  String email;
     private String statut;
 
