@@ -29,16 +29,16 @@ public class TrancheEntity {
     private String statut;
 
     @Column
-    private Date date;
+    private String date;
 
     @Column
-    private Date date_creation;
+    private String date_creation;
 
     @Column
-    private Date date_modification;
+    private String date_modification;
 
     @Column
-    private Date date_archivage;
+    private String date_archivage;
 
     @ManyToOne
     private InscriptionEntity inscription;
