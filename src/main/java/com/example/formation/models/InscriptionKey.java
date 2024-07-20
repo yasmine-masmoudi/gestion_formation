@@ -14,4 +14,6 @@ public class InscriptionKey  {
     private Long etudiant_id;
 
 
+    public InscriptionKey(Long instFormationId, Long etudiantId) {
+    }
 }
