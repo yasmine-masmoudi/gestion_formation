@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class FormateurServiceImpl implements FormateurService {
@@ -55,18 +56,28 @@ public class FormateurServiceImpl implements FormateurService {
     }
 
     @Override
-    public FormateurResponseDto archiveFormateur(long id) {
-        return null;
+    public FormateurEntity archiveFormateur(long id) {
+        Optional<FormateurEntity> formateurOpt = formateurDao.findById(id);
+        if (formateurOpt.isPresent()) {
+            FormateurEntity formateur = formateurOpt.get();
+            formateur.setStatut("archivé");
+            return formateurDao.save(formateur);
+        } else {
+            throw new EntityNotFoundException("Etudiant not found with id " + id);
+        }
     }
 
     @Override
     public FormateurResponseDto getFormateurById(long id) {
-        return null;
+        FormateurEntity formateurEntity = formateurDao.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Formateur not found"));
+        return modelMapper.map(formateurEntity, FormateurResponseDto.class);
     }
 
     @Override
     public List<FormateurResponseDto> getAllFormateurs() {
-        return List.of();
+        return formateurDao.findAll().stream().map(el -> modelMapper.map(el,FormateurResponseDto.class))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -76,6 +87,7 @@ public class FormateurServiceImpl implements FormateurService {
 
     @Override
     public void deleteArchivedFormateur(Long id) {
+        formateurDao.deleteById(id);
 
     }
 }
