@@ -29,9 +29,6 @@ public class TrancheEntity {
     private String statut;
 
     @Column
-    private String date;
-
-    @Column
     private String date_creation;
 
     @Column
