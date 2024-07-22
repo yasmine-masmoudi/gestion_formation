@@ -1,13 +1,9 @@
 package com.example.formation.services.Impl;
 
-import com.example.formation.dao.EtudiantDao;
 import com.example.formation.dao.FormateurDao;
-import com.example.formation.dto.EtudiantResponseDto;
 import com.example.formation.dto.FormateurRequestDto;
 import com.example.formation.dto.FormateurResponseDto;
-import com.example.formation.models.EtudiantEntity;
 import com.example.formation.models.FormateurEntity;
-import com.example.formation.models.FormationEntity;
 import com.example.formation.services.fascade.FormateurService;
 import jakarta.persistence.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
@@ -56,14 +52,15 @@ public class FormateurServiceImpl implements FormateurService {
     }
 
     @Override
-    public FormateurEntity archiveFormateur(long id) {
+    public FormateurResponseDto archiveFormateur(long id) {
         Optional<FormateurEntity> formateurOpt = formateurDao.findById(id);
         if (formateurOpt.isPresent()) {
             FormateurEntity formateur = formateurOpt.get();
             formateur.setStatut("archivé");
-            return formateurDao.save(formateur);
+            FormateurEntity updatedFormateur = formateurDao.save(formateur);
+            return modelMapper.map(updatedFormateur, FormateurResponseDto.class);
         } else {
-            throw new EntityNotFoundException("Etudiant not found with id " + id);
+            throw new EntityNotFoundException("Formateur not found with id " + id);
         }
     }
 
@@ -82,7 +79,10 @@ public class FormateurServiceImpl implements FormateurService {
 
     @Override
     public List<FormateurResponseDto> getArchivedFormateurs() {
-        return List.of();
+        List<FormateurEntity> archivedFormateurs = formateurDao.findByStatut("archivé");
+        return archivedFormateurs.stream()
+                .map(el -> modelMapper.map(el, FormateurResponseDto.class))
+                .collect(Collectors.toList());
     }
 
     @Override
