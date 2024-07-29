@@ -47,6 +47,7 @@ public class EtudiantEntity {
 
     @OneToMany(mappedBy = "etudiant",fetch = FetchType.EAGER,cascade = CascadeType.ALL)
     private List<PresenceEtudiantEntity> presencesEtudiants;
+
     @OneToMany(mappedBy = "etudiant",fetch = FetchType.EAGER,cascade = CascadeType.ALL)
    private List<InscriptionEntity> inscriptions;
 }
