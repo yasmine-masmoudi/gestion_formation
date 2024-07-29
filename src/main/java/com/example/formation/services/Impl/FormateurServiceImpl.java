@@ -1,13 +1,9 @@
 package com.example.formation.services.Impl;
 
-import com.example.formation.dao.EtudiantDao;
 import com.example.formation.dao.FormateurDao;
-import com.example.formation.dto.EtudiantResponseDto;
 import com.example.formation.dto.FormateurRequestDto;
 import com.example.formation.dto.FormateurResponseDto;
-import com.example.formation.models.EtudiantEntity;
 import com.example.formation.models.FormateurEntity;
-import com.example.formation.models.FormationEntity;
 import com.example.formation.services.fascade.FormateurService;
 import jakarta.persistence.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
@@ -16,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class FormateurServiceImpl implements FormateurService {
@@ -56,26 +53,41 @@ public class FormateurServiceImpl implements FormateurService {
 
     @Override
     public FormateurResponseDto archiveFormateur(long id) {
-        return null;
+        Optional<FormateurEntity> formateurOpt = formateurDao.findById(id);
+        if (formateurOpt.isPresent()) {
+            FormateurEntity formateur = formateurOpt.get();
+            formateur.setStatut("archivé");
+            FormateurEntity updatedFormateur = formateurDao.save(formateur);
+            return modelMapper.map(updatedFormateur, FormateurResponseDto.class);
+        } else {
+            throw new EntityNotFoundException("Formateur not found with id " + id);
+        }
     }
 
     @Override
     public FormateurResponseDto getFormateurById(long id) {
-        return null;
+        FormateurEntity formateurEntity = formateurDao.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Formateur not found"));
+        return modelMapper.map(formateurEntity, FormateurResponseDto.class);
     }
 
     @Override
     public List<FormateurResponseDto> getAllFormateurs() {
-        return List.of();
+        return formateurDao.findAll().stream().map(el -> modelMapper.map(el,FormateurResponseDto.class))
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<FormateurResponseDto> getArchivedFormateurs() {
-        return List.of();
+        List<FormateurEntity> archivedFormateurs = formateurDao.findByStatut("archivé");
+        return archivedFormateurs.stream()
+                .map(el -> modelMapper.map(el, FormateurResponseDto.class))
+                .collect(Collectors.toList());
     }
 
     @Override
     public void deleteArchivedFormateur(Long id) {
+        formateurDao.deleteById(id);
 
     }
 }
