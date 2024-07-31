@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FormateurRequestDto {
+
     private String nom;
     private String prenom;
     private String num_tel;
