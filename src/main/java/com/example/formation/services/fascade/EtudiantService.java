@@ -14,7 +14,7 @@ public interface EtudiantService {
 
     void delete(Long id);
 
-    public EtudiantEntity archiverEtudiant(Long id);
+    public EtudiantResponseDto archiverEtudiant(Long id);
 
     EtudiantResponseDto findById(Long id);
 

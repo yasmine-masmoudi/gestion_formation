@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 public class TrancheRequestDto {
     private double valeur;
     private String type;
+    private String date;
     private String statut;
     private String dateCreation;
     private String dateModification;
