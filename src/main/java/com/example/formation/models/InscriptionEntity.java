@@ -3,6 +3,7 @@ package com.example.formation.models;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
@@ -20,7 +21,7 @@ public class InscriptionEntity {
     private InscriptionKey id;
 
     @Column
-    private boolean montant_complet;
+    private boolean montantComplet;
 
     @Column
     private double som_tranches;
@@ -50,6 +51,7 @@ public class InscriptionEntity {
 
     @OneToMany(mappedBy = "inscription",fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private List<TrancheEntity> tranches;
+
 
 
 }
