@@ -1,3 +1,5 @@
+import com.example.formation.services.fascade.FormateurService;
+
 package com.example.formation.services.Impl;
 
 import com.example.formation.dao.FormateurDao;
@@ -6,7 +8,7 @@ import com.example.formation.dto.FormateurResponseDto;
 import com.example.formation.models.FormateurEntity;
 import com.example.formation.services.fascade.FormateurService;
 import jakarta.persistence.EntityNotFoundException;
-import org.modelmapper.ModelMapper;
+.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,8 +21,6 @@ public class FormateurServiceImpl implements FormateurService {
     @Autowired
     private FormateurDao formateurDao;
 
-    @Autowired
-    private ModelMapper modelMapper;
 
     @Override
     public FormateurResponseDto createFormateur(FormateurRequestDto dto) {
