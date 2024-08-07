@@ -1,3 +1,5 @@
+import com.example.formation.services.fascade.FormateurService;
+
 package com.example.formation.services.Impl;
 
 import com.example.formation.dao.FormateurDao;
@@ -7,6 +9,7 @@ import com.example.formation.models.FormateurEntity;
 import com.example.formation.mappers.FormateurMapper; // Importez le bon package
 import com.example.formation.services.fascade.FormateurService;
 import jakarta.persistence.EntityNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

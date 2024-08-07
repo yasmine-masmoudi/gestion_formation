@@ -4,19 +4,16 @@ import com.example.formation.dao.InscriptionDao;
 import com.example.formation.dao.EtudiantDao;
 import com.example.formation.dao.InstanceFormationDao;
 import com.example.formation.dto.InscriptionRequestDto;
-import com.example.formation.dto.InscriptionResponseDto;
+import com.example.formation.dto.InscriptionEtudiantDto;
+import com.example.formation.dto.InscriptionInstanceDto;
+import com.example.formation.dto.TrancheResponseDto;
 import com.example.formation.exceptions.EntityNotFoundException;
-import com.example.formation.models.EtudiantEntity;
-import com.example.formation.models.InscriptionEntity;
-import com.example.formation.models.InscriptionKey;
-import com.example.formation.models.InstanceFormationEntity;
+import com.example.formation.mappers.InscriptionMapper;
+import com.example.formation.models.*;
 import com.example.formation.services.fascade.InscriptionService;
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,52 +23,40 @@ public class InscriptionServiceImpl implements InscriptionService {
     private final InscriptionDao inscriptionDao;
     private final EtudiantDao etudiantDao;
     private final InstanceFormationDao formationDao;
-    private final ModelMapper modelMapper;
+    private final InscriptionMapper inscriptionMapper;
 
     @Autowired
-    public InscriptionServiceImpl(InscriptionDao inscriptionDao, EtudiantDao etudiantDao, InstanceFormationDao formationDao, ModelMapper modelMapper) {
+    public InscriptionServiceImpl(InscriptionDao inscriptionDao, EtudiantDao etudiantDao, InstanceFormationDao formationDao, InscriptionMapper inscriptionMapper) {
         this.inscriptionDao = inscriptionDao;
         this.etudiantDao = etudiantDao;
         this.formationDao = formationDao;
-        this.modelMapper = modelMapper;
+        this.inscriptionMapper = inscriptionMapper;
     }
 
     @Override
-    public InscriptionResponseDto save(InscriptionRequestDto inscriptionRequestDto) {
+    public InscriptionInstanceDto save(InscriptionRequestDto inscriptionRequestDto) {
         EtudiantEntity etudiant = etudiantDao.findById(inscriptionRequestDto.getEtudiantId())
-                .orElseThrow(() -> new EntityNotFoundException("Etudiant not found with id " + inscriptionRequestDto.getEtudiantId()));
+                .orElseThrow(() -> new EntityNotFoundException("Etudiant non trouvé avec l'id " + inscriptionRequestDto.getEtudiantId()));
         InstanceFormationEntity formation = formationDao.findById(inscriptionRequestDto.getInstFormationId())
-                .orElseThrow(() -> new EntityNotFoundException("Formation not found with id " + inscriptionRequestDto.getInstFormationId()));
+                .orElseThrow(() -> new EntityNotFoundException("Formation non trouvée avec l'id " + inscriptionRequestDto.getInstFormationId()));
 
-        InscriptionEntity inscriptionEntity = modelMapper.map(inscriptionRequestDto, InscriptionEntity.class);
-
-        InscriptionKey id = new InscriptionKey(inscriptionRequestDto.getInstFormationId(), inscriptionRequestDto.getEtudiantId());
-        inscriptionEntity.setId(id);
+        InscriptionEntity inscriptionEntity = inscriptionMapper.toEntity(inscriptionRequestDto);
 
         inscriptionEntity.setEtudiant(etudiant);
         inscriptionEntity.setInstanceFormation(formation);
 
-        // Les dates viennent du DTO
-        inscriptionEntity.setDate_creation(inscriptionRequestDto.getDateCreation());
-        inscriptionEntity.setDate_modification(inscriptionRequestDto.getDateModification());
-
         InscriptionEntity saved = inscriptionDao.save(inscriptionEntity);
 
-        InscriptionResponseDto responseDto = modelMapper.map(saved, InscriptionResponseDto.class);
-        responseDto.setNomFormation(saved.getInstanceFormation().getFormation().getTitre());
-        responseDto.setNomEtudiant(saved.getEtudiant().getNom());
-
-        return responseDto;
+        return inscriptionMapper.toInstanceDto(saved);
     }
 
     @Override
-    public InscriptionResponseDto update(InscriptionRequestDto inscriptionRequestDto, Long instFormationId, Long etudiantId) {
+    public InscriptionInstanceDto update(InscriptionRequestDto inscriptionRequestDto, Long instFormationId, Long etudiantId) {
         InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inscription not found with id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
 
-        // Mise à jour des champs uniquement si les valeurs sont présentes dans le DTO
-        inscriptionEntity.setMontant_complet(inscriptionRequestDto.isMontantComplet());
+        inscriptionEntity.setMontantComplet(inscriptionRequestDto.isMontantComplet());
         if (inscriptionRequestDto.getSomTranches() != 0) {
             inscriptionEntity.setSom_tranches(inscriptionRequestDto.getSomTranches());
         }
@@ -80,51 +65,98 @@ public class InscriptionServiceImpl implements InscriptionService {
         }
 
         InscriptionEntity updated = inscriptionDao.save(inscriptionEntity);
-        return modelMapper.map(updated, InscriptionResponseDto.class);
+        return inscriptionMapper.toInstanceDto(updated);
     }
 
     @Override
-    public void archiverInscription(Long instFormationId, Long etudiantId) {
+    public void archiverInscription(Long instFormationId, Long etudiantId, String dateArchivage) {
         InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inscription not found with id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
 
         inscriptionEntity.setStatut("archivé");
-        inscriptionEntity.setDate_archivage(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        inscriptionEntity.setDate_archivage(dateArchivage);
         inscriptionDao.save(inscriptionEntity);
     }
 
+
     @Override
-    public List<InscriptionResponseDto> findAll() {
+    public List<InscriptionEtudiantDto> findAll() {
         return inscriptionDao.findAll().stream()
                 .map(inscription -> {
-                    InscriptionResponseDto dto = modelMapper.map(inscription, InscriptionResponseDto.class);
+                    InscriptionEtudiantDto dto = inscriptionMapper.toEtudiantDto(inscription);
                     dto.setNomFormation(inscription.getInstanceFormation().getFormation().getTitre());
-                    dto.setNomEtudiant(inscription.getEtudiant().getNom());
-                    dto.setPrenomEtudiant(inscription.getEtudiant().getPrenom());
+                    dto.setDebutFormation(inscription.getInstanceFormation().getDebut());
+                    dto.setFinFormation(inscription.getInstanceFormation().getFin());
+                    dto.setMontantComplet(inscription.isMontantComplet());
+                    dto.setSomTranches(inscription.getSom_tranches());
                     return dto;
                 })
                 .collect(Collectors.toList());
     }
 
-
     @Override
-    public InscriptionResponseDto findById(Long instFormationId, Long etudiantId) {
+    public InscriptionEtudiantDto findById(Long instFormationId, Long etudiantId) {
         InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inscription not found with id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
 
-        InscriptionResponseDto dto = modelMapper.map(inscriptionEntity, InscriptionResponseDto.class);
-        dto.setNomFormation(inscriptionEntity.getInstanceFormation().getFormation().getTitre());
-        dto.setNomEtudiant(inscriptionEntity.getEtudiant().getNom());
-        return dto;
+        return inscriptionMapper.toEtudiantDto(inscriptionEntity);
     }
 
     @Override
     public void deleteInscription(Long instFormationId, Long etudiantId) {
         InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inscription not found with id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
         inscriptionDao.delete(inscriptionEntity);
+    }
+
+    @Override
+    public void checkMontantComplet(Long instFormationId, Long etudiantId) {
+        InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
+        InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
+
+        double sommeTranches = inscriptionEntity.getTranches().stream()
+                .mapToDouble(TrancheEntity::getValeur)
+                .sum();
+
+        if (sommeTranches >= inscriptionEntity.getInstanceFormation().getPrix()) {
+            inscriptionEntity.setMontantComplet(true);
+            inscriptionDao.save(inscriptionEntity);
+        }
+    }
+
+    @Override
+    public List<TrancheResponseDto> getTranches(Long instFormationId, Long etudiantId) {
+        InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
+        InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
+
+        return inscriptionEntity.getTranches().stream()
+                .map(tranche -> {
+                    TrancheResponseDto dto = new TrancheResponseDto();
+                    dto.setId(tranche.getId());
+                    dto.setValeur(tranche.getValeur());
+                    dto.setType(tranche.getType());
+                    dto.setDate(tranche.getDate());
+                    dto.setStatut(tranche.getStatut());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<InscriptionEtudiantDto> afficherListeInscriArchivees() {
+        return inscriptionDao.findByStatut("archivé").stream()
+                .map(inscription -> {
+                    InscriptionEtudiantDto dto = inscriptionMapper.toEtudiantDto(inscription);
+                    dto.setNomFormation(inscription.getInstanceFormation().getFormation().getTitre());
+                    dto.setNomFormation(inscription.getInstanceFormation().getFormation().getTitre());
+                    dto.setDebutFormation(inscription.getInstanceFormation().getDebut());
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 }
