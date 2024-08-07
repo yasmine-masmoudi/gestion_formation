@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/")
+@RequestMapping("/formateurs")
 public class FormateurController {
     @Autowired
     FormateurService formateurService;
 
     // POST: Créer un nouvel formateur
-    @PostMapping("/formateur/add")
+    @PostMapping("/add")
     public ResponseEntity<FormateurResponseDto> createFormateur(@RequestBody FormateurRequestDto dto) {
         FormateurResponseDto formateurResponseDto = formateurService.createFormateur(dto);
         return new ResponseEntity<>(formateurResponseDto, HttpStatus.CREATED);
@@ -48,7 +48,7 @@ public class FormateurController {
     }
 
     // Récupérer tous les formateurs
-    @GetMapping
+    @GetMapping("/all")
     public ResponseEntity<List<FormateurResponseDto>> getAllFormateurs() {
         List<FormateurResponseDto> formateurs = formateurService.getAllFormateurs();
         return ResponseEntity.ok(formateurs);
