@@ -81,4 +81,6 @@ public class TrancheServiceImpl implements TrancheService {
                 .map(trancheMapper::toDto)
                 .collect(Collectors.toList());
     }
+
+
 }
