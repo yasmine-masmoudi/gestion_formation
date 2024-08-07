@@ -21,10 +21,16 @@ public class SeanceEntity {
     private Long id;
 
     @Column
-    private Date debut_seance;
+    private String title;
 
     @Column
-    private Date fin_seance;
+    private String date_seance;
+
+    @Column
+    private String start;
+
+    @Column
+    private String end;
 
     @Column
     private boolean realisee;
@@ -36,13 +42,13 @@ public class SeanceEntity {
     private String statut;
 
     @Column
-    private Date date_creation;
+    private String date_creation;
 
     @Column
-    private Date date_modification;
+    private String date_modification;
 
     @Column
-    private Date date_archivage;
+    private String date_archivage;
 
     @OneToMany(mappedBy = "seance",fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private List<PresenceEtudiantEntity> presencesEtudiants;

@@ -27,9 +27,6 @@ public class InstanceFormationEntity {
     private int nbre_heures;
 
     @Column
-    private int session;
-
-    @Column
     private double som_depenses;
 
     @Column
@@ -58,6 +55,9 @@ public class InstanceFormationEntity {
 
     @ManyToOne
     private FormationEntity formation;
+
+    @ManyToOne
+    private SessionEntity session;
 
     @OneToMany(mappedBy = "instanceFormation",fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private List<SeanceEntity> seances;
