@@ -1,5 +1,6 @@
 package com.example.formation.dto;
 
+import com.example.formation.models.InscriptionKey;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,7 +17,7 @@ public class TrancheResponseDto {
     private String dateCreation;
     private String dateModification;
     private String dateArchivage;
-    private Long inscriptionId;
+    private InscriptionKey inscriptionId;
     private Long idEtudiant;
     private String nom;
     private String prenom;
