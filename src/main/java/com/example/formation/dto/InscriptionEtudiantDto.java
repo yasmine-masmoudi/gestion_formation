@@ -7,13 +7,14 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class InscriptionResponseDto {
-
+public class InscriptionEtudiantDto {
     private Long instFormationId;
     private Long etudiantId;
     private boolean montantComplet;
     private double somTranches;
     private String nomFormation;
-    private String nomEtudiant;
-    private String prenomEtudiant;
+    private Long prixFormation;
+    private String debutFormation;
+    private String finFormation;
+
 }
