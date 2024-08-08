@@ -33,22 +33,22 @@ public class InstanceFormationEntity {
     private double som_depenses;
 
     @Column
-    private Date debut;
+    private String debut;
 
     @Column
-    private  Date fin;
+    private  String fin;
 
     @Column
     private String statut;
 
     @Column
-    private Date date_creation;
+    private String date_creation;
 
     @Column
-    private Date date_modification;
+    private String date_modification;
 
     @Column
-    private Date date_archivage;
+    private String date_archivage;
 
     @OneToMany(mappedBy = "instanceFormation",fetch = FetchType.EAGER,cascade = CascadeType.ALL)
     private List<EnseignementEntity> enseignements;

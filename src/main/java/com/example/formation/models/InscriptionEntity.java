@@ -3,6 +3,7 @@ package com.example.formation.models;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
@@ -20,12 +21,23 @@ public class InscriptionEntity {
     private InscriptionKey id;
 
     @Column
-    private Date date_inscri;
+    private boolean montantComplet;
 
     @Column
-    private double montant_complet;
+    private double som_tranches;
 
-    @Column    private double som_tranches;
+    @Column
+    private String statut ="actif";
+
+    @Column
+    private String date_creation;
+
+    @Column
+    private String date_modification;
+
+    @Column
+    private String date_archivage;
+
 
     @ManyToOne()
     @MapsId("etudiant_id")
@@ -39,4 +51,7 @@ public class InscriptionEntity {
 
     @OneToMany(mappedBy = "inscription",fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private List<TrancheEntity> tranches;
+
+
+
 }

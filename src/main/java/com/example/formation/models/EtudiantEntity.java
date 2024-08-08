@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -35,20 +36,20 @@ public class EtudiantEntity {
     @Column
     private String statut ="actif";
 
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column
-    private Date date_creation;
 
-    @Temporal(TemporalType.TIMESTAMP)
     @Column
-    private Date date_modification;
+    private String date_creation;
 
-    @Temporal(TemporalType.TIMESTAMP)
     @Column
-    private Date date_archivage;
+    private String date_modification;
+
+    @Column
+    private String date_archivage;
 
     @OneToMany(mappedBy = "etudiant",fetch = FetchType.EAGER,cascade = CascadeType.ALL)
     private List<PresenceEtudiantEntity> presencesEtudiants;
+
     @OneToMany(mappedBy = "etudiant",fetch = FetchType.EAGER,cascade = CascadeType.ALL)
    private List<InscriptionEntity> inscriptions;
+
 }
