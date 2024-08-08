@@ -1,4 +1,4 @@
-package com.example.formation.mapper7;
+package com.example.formation.mappers;
 
 import com.example.formation.dto.FormationRequestDto;
 import com.example.formation.dto.FormationResponseDTO;
