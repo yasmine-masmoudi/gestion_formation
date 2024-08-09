@@ -1,4 +1,4 @@
-/* package com.example.formation.dto;
+/* com.example.formation.dto;
 
 import lombok.Data;
 
