@@ -11,4 +11,8 @@ public interface FormationDao extends JpaRepository<FormationEntity,Long> {
 
 
     List<FormationEntity> findAll();
+
+    List<FormationEntity> findByDate_archivage(String date);
+
+
 }
