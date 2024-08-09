@@ -1,6 +1,6 @@
-package com.example.formation.dto;
+/*package com.example.formation.dto;
 
-/* import lombok.Data;
+import lombok.Data;
 
 import java.util.Date;
 import java.util.List;
@@ -21,4 +21,5 @@ public class InstanceFormationResponseDto {
     private List<Long> inscriptions;
     private Long formationId;
     private List<Long> seances;
-} */
+}
+*/
