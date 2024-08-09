@@ -1,4 +1,4 @@
-
+/*
 package com.example.formation.services.Impl;
 import com.example.formation.dao.InstanceFormationDao;
 import com.example.formation.dto.InstanceFormationRequestDto;
@@ -116,3 +116,4 @@ public class InstanceFormationServiceImpl implements InstanceFormationService {
         return instanceFormationMapper.toResponseDtoList(entities);
     }
 }
+*/
