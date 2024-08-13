@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface InscriptionDao extends JpaRepository<InscriptionEntity , InscriptionKey> {
     Optional<InscriptionEntity> findById(InscriptionKey inscriptionId);
     List<InscriptionEntity> findByStatut(String statut);
+
+    Optional<InscriptionEntity> findByEtudiantId(Long id);
 }
