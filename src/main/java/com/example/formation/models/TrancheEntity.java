@@ -1,5 +1,6 @@
 package com.example.formation.models;
 
+import com.example.formation.listeners.TrancheEntityListener;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,6 +14,7 @@ import java.sql.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@EntityListeners(TrancheEntityListener.class)
 public class TrancheEntity {
 
     @Id

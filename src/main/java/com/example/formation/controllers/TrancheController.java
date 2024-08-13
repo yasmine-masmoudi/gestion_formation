@@ -52,4 +52,18 @@ public class TrancheController {
         List<TrancheResponseDto> responseDtos = trancheService.findAll();
         return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
+
+    // Nouvelle méthode pour archiver une tranche
+    @PutMapping("/archiver/{trancheId}")
+    public ResponseEntity<TrancheResponseDto> archiverTranche(@PathVariable Long trancheId) {
+        TrancheResponseDto responseDto = trancheService.archiver(trancheId);
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+    }
+
+    // Nouvelle méthode pour obtenir toutes les tranches archivées
+    @GetMapping("/archived")
+    public ResponseEntity<List<TrancheResponseDto>> getArchivedTranches() {
+        List<TrancheResponseDto> responseDtos = trancheService.findArchived();
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
 }

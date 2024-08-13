@@ -83,4 +83,21 @@ public class TrancheServiceImpl implements TrancheService {
     }
 
 
+    @Override
+    public TrancheResponseDto archiver(Long trancheId) {
+        TrancheEntity trancheEntity = trancheDao.findById(trancheId)
+                .orElseThrow(() -> new EntityNotFoundException("Tranche non trouvée avec l'id " + trancheId));
+        trancheEntity.setStatut("archived");
+        TrancheEntity archivedEntity = trancheDao.save(trancheEntity);
+        return trancheMapper.toDto(archivedEntity);
+    }
+
+    @Override
+    public List<TrancheResponseDto> findArchived() {
+        return trancheDao.findByStatut("archived").stream()
+                .map(trancheMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+
 }
