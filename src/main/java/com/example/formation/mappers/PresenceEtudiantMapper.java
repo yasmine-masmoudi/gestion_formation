@@ -16,6 +16,7 @@ public interface PresenceEtudiantMapper {
     @Mapping(source = "seance.date_seance", target = "seanceDate")
     @Mapping(source = "seance.start", target = "seanceStart")
     @Mapping(source = "seance.end", target = "seanceEnd")
+    @Mapping(source = "presence", target = "presence") // Ensure presence field is mapped
     PresenceParEtudiantDto toDto(PresenceEtudiantEntity entity);
 
     @Mapping(source = "etudiant.id", target = "etudiantId")
@@ -25,5 +26,6 @@ public interface PresenceEtudiantMapper {
     @Mapping(source = "seance.date_seance", target = "seanceDate")
     @Mapping(source = "seance.start", target = "seanceStart")
     @Mapping(source = "seance.end", target = "seanceEnd")
+    @Mapping(source = "presence", target = "presence") // Ensure presence field is mapped
     PresenceParSeanceDto toDtoForSeance(PresenceEtudiantEntity entity);
 }
