@@ -9,5 +9,4 @@ import java.util.List;
 @Repository
 public interface EtudiantDao extends JpaRepository<EtudiantEntity,Long> {
 
-    EtudiantEntity findByNom(String nom);
 }
