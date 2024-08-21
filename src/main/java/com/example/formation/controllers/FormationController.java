@@ -3,7 +3,6 @@ package com.example.formation.controllers;
 import com.example.formation.dto.FormationRequestDto;
 import com.example.formation.dto.FormationResponseDTO;
 import com.example.formation.services.fascade.FormationService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,49 +12,59 @@ import java.util.List;
 @RequestMapping("/api/formations")
 public class FormationController {
 
-    @Autowired
-    private FormationService formationService;
+    private final FormationService formationService;
+
+    public FormationController(FormationService formationService) {
+        this.formationService = formationService;
+    }
 
     @PostMapping
-    public ResponseEntity<FormationResponseDTO> saveFormation(@RequestBody FormationRequestDto formationRequestDto) {
-        FormationResponseDTO response = formationService.saveFormation(formationRequestDto);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<FormationResponseDTO> createFormation(@RequestBody FormationRequestDto formationRequestDto) {
+        FormationResponseDTO savedFormation = formationService.saveFormation(formationRequestDto);
+        return ResponseEntity.ok(savedFormation);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<FormationResponseDTO> findById(@PathVariable Long id) {
-        FormationResponseDTO response = formationService.findById(id);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<FormationResponseDTO> getFormationById(@PathVariable Long id) {
+        FormationResponseDTO formation = formationService.findById(id);
+        return ResponseEntity.ok(formation);
     }
 
-    @GetMapping("/date/{date}")
-    public ResponseEntity<List<FormationResponseDTO>> findByDateArchivage(@PathVariable String date) {
-        List<FormationResponseDTO> response = formationService.findBydate_archivage(date);
-        return ResponseEntity.ok(response);
+    @GetMapping("/date-archivage/{date}")
+    public ResponseEntity<List<FormationResponseDTO>> getFormationsByDateArchivage(@PathVariable String date) {
+        List<FormationResponseDTO> formations = formationService.findBydate_archivage(date);
+        return ResponseEntity.ok(formations);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<FormationResponseDTO>> getAllFormations() {
+        List<FormationResponseDTO> formations = formationService.getAllFormations();
+        return ResponseEntity.ok(formations);
     }
 
     @GetMapping("/titre/{titre}")
-    public ResponseEntity<List<FormationResponseDTO>> findByTitre(@PathVariable String titre) {
-        List<FormationResponseDTO> response = formationService.findbytitre(titre);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<List<FormationResponseDTO>> getFormationsByTitre(@PathVariable String titre) {
+        List<FormationResponseDTO> formations = formationService.findbytitre(titre);
+        return ResponseEntity.ok(formations);
     }
 
     @GetMapping("/niveau/{niveau}")
-    public ResponseEntity<List<FormationResponseDTO>> findByNiveau(@PathVariable String niveau) {
-        List<FormationResponseDTO> response = formationService.findbyniveau(niveau);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<List<FormationResponseDTO>> getFormationsByNiveau(@PathVariable String niveau) {
+        List<FormationResponseDTO> formations = formationService.findbyniveau(niveau);
+        return ResponseEntity.ok(formations);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<FormationResponseDTO> updateFormation(@RequestBody FormationRequestDto formationRequestDto, @PathVariable Long id) {
-        FormationResponseDTO response = formationService.updateFormation(formationRequestDto, id);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<FormationResponseDTO> updateFormation(
+            @PathVariable Long id,
+            @RequestBody FormationRequestDto formationRequestDto) {
+        FormationResponseDTO updatedFormation = formationService.updateFormation(formationRequestDto, id);
+        return ResponseEntity.ok(updatedFormation);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteFormation(@PathVariable Long id) {
-        formationService.deleteFormation(id);
-        return ResponseEntity.noContent().build();
+    @PutMapping("/archiver/{id}")
+    public ResponseEntity<FormationResponseDTO> archiverFormation(@PathVariable Long id) {
+        FormationResponseDTO archivedFormation = formationService.archiverFormation(id);
+        return ResponseEntity.ok(archivedFormation);
     }
 }
-
