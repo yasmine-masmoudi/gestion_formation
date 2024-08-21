@@ -10,7 +10,6 @@ public class FormationRequestDto {
 
 
 
-    public class FormationRequestDTO {
         private String titre;
         private String niveau;
         private String description;
@@ -22,6 +21,6 @@ public class FormationRequestDto {
         private List<Long> instancesFormation; // IDs of InstanceFormationEntity
 
 
-    }
-
 }
+
+
