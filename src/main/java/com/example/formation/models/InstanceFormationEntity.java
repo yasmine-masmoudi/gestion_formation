@@ -5,8 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
-import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -25,9 +23,6 @@ public class InstanceFormationEntity {
 
     @Column
     private int nbre_heures;
-
-    @Column
-    private int session;
 
     @Column
     private double som_depenses;
@@ -58,6 +53,9 @@ public class InstanceFormationEntity {
 
     @ManyToOne
     private FormationEntity formation;
+
+    @ManyToOne
+    private SessionEntity session;
 
     @OneToMany(mappedBy = "instanceFormation",fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private List<SeanceEntity> seances;

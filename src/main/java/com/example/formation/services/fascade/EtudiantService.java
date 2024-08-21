@@ -2,6 +2,8 @@ package com.example.formation.services.fascade;
 
 import com.example.formation.dto.EtudiantRequestDto;
 import com.example.formation.dto.EtudiantResponseDto;
+import com.example.formation.dto.InscriptionEtudiantDto;
+import com.example.formation.dto.PresenceParEtudiantDto;
 import com.example.formation.models.EtudiantEntity;
 
 import java.util.List;
@@ -9,8 +11,6 @@ import java.util.List;
 public interface EtudiantService {
 
     EtudiantResponseDto save(EtudiantRequestDto clientRequestDto);
-
-    EtudiantResponseDto findByNom(String nom);
 
     void delete(Long id);
 
@@ -21,4 +21,9 @@ public interface EtudiantService {
     EtudiantResponseDto update(EtudiantRequestDto clientRequestDto,Long id);
 
     List<EtudiantResponseDto> findAll();
+
+
+    List<InscriptionEtudiantDto> getInscriptions(Long id);
+
+    List<PresenceParEtudiantDto> getPresencesEtudiant(Long id);
 }

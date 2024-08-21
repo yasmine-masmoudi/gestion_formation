@@ -20,7 +20,7 @@ public class EtudiantResponseDto {
     private String date_modification;
     private String date_archivage;
     @JsonManagedReference
-    private List<PresenceEtudiantResponseDto> presencesEtudiants;
+    private List<PresenceParEtudiantDto> presencesEtudiants;
     @JsonManagedReference
     private List<InscriptionEtudiantDto> inscriptions;
 }

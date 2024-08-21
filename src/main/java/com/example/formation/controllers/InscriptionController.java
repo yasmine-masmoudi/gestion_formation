@@ -43,7 +43,7 @@ public class InscriptionController {
             @PathVariable Long instFormationId,
             @PathVariable Long etudiantId,
             @RequestBody String dateArchivage) {
-        inscriptionService.archiverInscription(instFormationId, etudiantId, dateArchivage);
+        inscriptionService.archiverInscription(instFormationId, etudiantId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 

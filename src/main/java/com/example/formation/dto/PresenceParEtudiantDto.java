@@ -7,12 +7,11 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PresenceEtudiantResponseDto {
+public class PresenceParEtudiantDto {
     private Long seanceId;
-    private Long etudiantId;
+    private String seanceTitle;
+    private String seanceDate;
+    private String seanceStart;
+    private String seanceEnd;
     private boolean presence;
-    private String etudiantNom;
-    private String etudiantPrenom;
-    private String seanceDebut;
-    private String seanceFin;
 }
