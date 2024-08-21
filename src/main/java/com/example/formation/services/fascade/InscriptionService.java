@@ -13,7 +13,7 @@ public interface InscriptionService {
 
     InscriptionInstanceDto update(InscriptionRequestDto inscriptionRequestDto, Long instFormationId, Long etudiantId);
 
-    void archiverInscription(Long instFormationId, Long etudiantId, String dateArchivage);
+    void archiverInscription(Long instFormationId, Long etudiantId);
 
     List<InscriptionEtudiantDto> findAll();
 

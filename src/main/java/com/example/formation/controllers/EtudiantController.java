@@ -2,6 +2,8 @@ package com.example.formation.controllers;
 
 import com.example.formation.dto.EtudiantRequestDto;
 import com.example.formation.dto.EtudiantResponseDto;
+import com.example.formation.dto.InscriptionEtudiantDto;
+import com.example.formation.dto.PresenceParEtudiantDto;
 import com.example.formation.services.fascade.EtudiantService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -51,5 +53,18 @@ public class EtudiantController {
     public ResponseEntity<EtudiantResponseDto> findById(@PathVariable("id_etudiant") Long id) {
         EtudiantResponseDto etudiantResponseDto = etudiantService.findById(id);
         return ResponseEntity.ok(etudiantResponseDto);
+    }
+
+
+    // Endpoint to get all inscriptions for a student
+    @GetMapping("/{id}/inscriptions")
+    public List<InscriptionEtudiantDto> getInscriptions(@PathVariable Long id) {
+        return etudiantService.getInscriptions(id);
+    }
+
+    // Endpoint to get all presences for a student
+    @GetMapping("/{id}/presences")
+    public List<PresenceParEtudiantDto> getPresencesEtudiant(@PathVariable Long id) {
+        return etudiantService.getPresencesEtudiant(id);
     }
 }

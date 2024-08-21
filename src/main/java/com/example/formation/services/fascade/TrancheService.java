@@ -11,4 +11,6 @@ public interface TrancheService {
     void delete(Long trancheId);
     TrancheResponseDto findById(Long trancheId);
     List<TrancheResponseDto> findAll();
+    TrancheResponseDto archiver(Long trancheId);
+    List<TrancheResponseDto> findArchived();
 }

@@ -56,26 +56,24 @@ public class InscriptionServiceImpl implements InscriptionService {
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
 
-        inscriptionEntity.setMontantComplet(inscriptionRequestDto.isMontantComplet());
-        if (inscriptionRequestDto.getSomTranches() != 0) {
-            inscriptionEntity.setSom_tranches(inscriptionRequestDto.getSomTranches());
-        }
-        if (inscriptionRequestDto.getDateModification() != null) {
-            inscriptionEntity.setDate_modification(inscriptionRequestDto.getDateModification());
-        }
+        // Mettre à jour l'entité avec les nouvelles valeurs du DTO
+        inscriptionMapper.updateEntityFromDto(inscriptionRequestDto, inscriptionEntity);
 
+        // Sauvegarder l'entité mise à jour dans la base de données
         InscriptionEntity updated = inscriptionDao.save(inscriptionEntity);
+
+        // Convertir l'entité mise à jour en DTO pour la réponse
         return inscriptionMapper.toInstanceDto(updated);
     }
 
+
     @Override
-    public void archiverInscription(Long instFormationId, Long etudiantId, String dateArchivage) {
+    public void archiverInscription(Long instFormationId, Long etudiantId) {
         InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
 
         inscriptionEntity.setStatut("archivé");
-        inscriptionEntity.setDate_archivage(dateArchivage);
         inscriptionDao.save(inscriptionEntity);
     }
 

@@ -1,0 +1,67 @@
+package com.example.formation.controllers;
+
+import com.example.formation.dto.SessionRequestDto;
+import com.example.formation.dto.SessionResponseDto;
+import com.example.formation.services.fascade.SessionService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/sessions")
+public class SessionController {
+
+    private final SessionService sessionService;
+
+    @Autowired
+    public SessionController(SessionService sessionService) {
+        this.sessionService = sessionService;
+    }
+
+    @PostMapping
+    public ResponseEntity<SessionResponseDto> createSession(@RequestBody SessionRequestDto sessionRequestDto) {
+        SessionResponseDto responseDto = sessionService.save(sessionRequestDto);
+        return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<SessionResponseDto> updateSession(
+            @RequestBody SessionRequestDto sessionRequestDto,
+            @PathVariable Long id) {
+        SessionResponseDto responseDto = sessionService.update(sessionRequestDto, id);
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSession(@PathVariable Long id) {
+        sessionService.delete(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<SessionResponseDto>> getAllSessions() {
+        List<SessionResponseDto> responseDtos = sessionService.findAll();
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<SessionResponseDto> getSessionById(@PathVariable Long id) {
+        SessionResponseDto responseDto = sessionService.findById(id);
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+    }
+
+    @PutMapping("/archiver/{id}")
+    public ResponseEntity<SessionResponseDto> archiverSession(@PathVariable Long id) {
+        SessionResponseDto responseDto = sessionService.archiver(id);
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+    }
+
+    @GetMapping("/archives")
+    public ResponseEntity<List<SessionResponseDto>> getArchivedSessions() {
+        List<SessionResponseDto> responseDtos = sessionService.findArchived();
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+}
