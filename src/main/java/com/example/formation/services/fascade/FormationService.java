@@ -1,19 +1,31 @@
 package com.example.formation.services.fascade;
 
-import com.example.formation.dao.MatiereDao;
-import com.example.formation.models.FormationEntity;
-import com.example.formation.models.MatiereEntity;
+import com.example.formation.dto.FormationRequestDto;
+import com.example.formation.dto.FormationResponseDTO;
 
 import java.util.List;
 
 
 public interface FormationService {
-    FormationEntity saveFormation(FormationEntity formation);
-    List<FormationEntity> getAllFormations();
-    List<FormationEntity>findbytitre( String titre);
-    FormationEntity updateFormation(FormationEntity formation);
-    void deleteFormation(Long id);
-    List<FormationEntity> findbyniveau(String niveau);
+    FormationResponseDTO saveFormation(FormationRequestDto formation);
+
+    FormationResponseDTO findById(Long ID);
+
+    List<FormationResponseDTO> findBydate_archivage(String date);
+
+
+    List<FormationResponseDTO> getAllFormations();
+    List<FormationResponseDTO> findbytitre(String titre);
+    public FormationResponseDTO archiverFormation (Long id);
+
+
+
+
+    FormationResponseDTO updateFormation(FormationRequestDto formation, Long ID);
+
+
+    List<FormationResponseDTO> findbyniveau(String niveau);
+
     }
 
 
