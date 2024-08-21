@@ -1,4 +1,6 @@
-/* com.example.formation.dto;
+package com.example.formation.dto;
+
+
 
 import lombok.Data;
 
@@ -22,4 +24,4 @@ public class InstanceFormationRequestDto {
     private List<Long> seances;
 
 
-}*/
+}
