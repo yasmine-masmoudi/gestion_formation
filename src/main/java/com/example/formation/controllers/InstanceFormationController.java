@@ -1,18 +1,16 @@
-/*package com.example.formation.controllers;
+package com.example.formation.controllers;
 
 import com.example.formation.dto.InstanceFormationRequestDto;
 import com.example.formation.dto.InstanceFormationResponseDto;
 import com.example.formation.services.fascade.InstanceFormationService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/instance-formations")
+@RequestMapping("/api/instanceFormations")
 public class InstanceFormationController {
 
     private final InstanceFormationService instanceFormationService;
@@ -23,94 +21,65 @@ public class InstanceFormationController {
     }
 
     @PostMapping
-    public ResponseEntity<InstanceFormationResponseDto> createInstanceFormation(@RequestBody InstanceFormationRequestDto instanceFormationRequestDto) {
-        InstanceFormationResponseDto createdInstance = instanceFormationService.saveInstanceFormation(instanceFormationRequestDto);
-        return new ResponseEntity<>(createdInstance, HttpStatus.CREATED);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<InstanceFormationResponseDto> updateInstanceFormation(@PathVariable Long id, @RequestBody InstanceFormationRequestDto instanceFormationRequestDto) {
-        InstanceFormationResponseDto updatedInstance = instanceFormationService.updateInstanceFormation(id, instanceFormationRequestDto);
-        if (updatedInstance != null) {
-            return new ResponseEntity<>(updatedInstance, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+    public ResponseEntity<InstanceFormationResponseDto> createInstanceFormation(@RequestBody InstanceFormationRequestDto requestDto) {
+        InstanceFormationResponseDto responseDto = instanceFormationService.saveInstanceFormation(requestDto);
+        return ResponseEntity.ok(responseDto);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<InstanceFormationResponseDto> getInstanceFormationById(@PathVariable Long id) {
-        InstanceFormationResponseDto instanceFormation = instanceFormationService.findById(id);
-        if (instanceFormation != null) {
-            return new ResponseEntity<>(instanceFormation, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+        InstanceFormationResponseDto responseDto = instanceFormationService.findById(id);
+        return ResponseEntity.ok(responseDto);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteInstanceFormation(@PathVariable Long id) {
-        instanceFormationService.deleteInstanceFormation(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    @GetMapping
+    public ResponseEntity<List<InstanceFormationResponseDto>> getAllInstanceFormations() {
+        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.getAllInstanceFormations();
+        return ResponseEntity.ok(responseDtos);
     }
 
-    @GetMapping("/statut/{statut}")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByStatut(@PathVariable String statut) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByStatut(statut);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
+    @PutMapping("/{id}")
+    public ResponseEntity<InstanceFormationResponseDto> updateInstanceFormation(
+            @PathVariable Long id,
+            @RequestBody InstanceFormationRequestDto requestDto) {
+        InstanceFormationResponseDto responseDto = instanceFormationService.updateInstanceFormation(requestDto, id);
+        return ResponseEntity.ok(responseDto);
     }
 
-    @GetMapping("/date-debut")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByDebutBetween(@RequestParam Date startDate, @RequestParam Date endDate) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByDebutBetween(startDate, endDate);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
+
+    @GetMapping("/search/dateArchivage")
+    public ResponseEntity<List<InstanceFormationResponseDto>> findByDateArchivage(@RequestParam String date) {
+        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findBydate_archivage(date);
+        return ResponseEntity.ok(responseDtos);
     }
 
-    @GetMapping("/formation/{formationId}")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByFormationId(@PathVariable Long formationId) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByFormationId(formationId);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
+    @GetMapping("/search/statut")
+    public ResponseEntity<List<InstanceFormationResponseDto>> findByStatut(@RequestParam String statut) {
+        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findbystatut(statut);
+        return ResponseEntity.ok(responseDtos);
     }
 
-    @GetMapping("/prix")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByPrixBetween(@RequestParam double minPrice, @RequestParam double maxPrice) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByPrixBetween(minPrice, maxPrice);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
+    @GetMapping("/search/dateDebut")
+    public ResponseEntity<List<InstanceFormationResponseDto>> findByDateDebut(@RequestParam String dateDebut) {
+        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findbydatedebut(dateDebut);
+        return ResponseEntity.ok(responseDtos);
     }
 
-    @GetMapping("/statut-date")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByStatutAndDate(@RequestParam String statut, @RequestParam Date currentDate1, @RequestParam Date currentDate2) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByStatutAndDebutBeforeAndFinAfter(statut, currentDate1, currentDate2);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
+    @GetMapping("/search/session")
+    public ResponseEntity<List<InstanceFormationResponseDto>> findBySession(@RequestParam int session) {
+        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findbysession(session);
+        return ResponseEntity.ok(responseDtos);
     }
 
-    @GetMapping("/date-creation")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByDateCreationAfter(@RequestParam Date date) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByDateCreationAfter(date);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
+    @GetMapping("/search/prix")
+    public ResponseEntity<List<InstanceFormationResponseDto>> findByPrixBetween(@RequestParam int minPrix, @RequestParam double maxPrix) {
+        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findbyprix(minPrix, (int) maxPrix);
+        return ResponseEntity.ok(responseDtos);
     }
 
-    @GetMapping("/date-archivage")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByDateArchivageAfter(@RequestParam Date date) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByDateArchivageAfter(date);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
+    @GetMapping("/search/dateFin")
+    public ResponseEntity<List<InstanceFormationResponseDto>> findByDateFin(@RequestParam String dateFin) {
+        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findbyfin(dateFin);
+        return ResponseEntity.ok(responseDtos);
     }
-
-    @GetMapping("/nbre-heures")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByNbreHeures(@RequestParam int nbreHeures) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByNbreHeures(nbreHeures);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
-    }
-
-    @GetMapping("/session")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesBySession(@RequestParam int session) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findBySession(session);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
-    }
-
-    @GetMapping("/formation-titre")
-    public ResponseEntity<List<InstanceFormationResponseDto>> getInstancesByFormationTitre(@RequestParam String titre) {
-        List<InstanceFormationResponseDto> instances = instanceFormationService.findByFormationTitre(titre);
-        return new ResponseEntity<>(instances, HttpStatus.OK);
-    }
-}*/
+}
