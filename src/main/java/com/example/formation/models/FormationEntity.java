@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
@@ -31,13 +30,13 @@ public class FormationEntity {
     private String statut;
 
     @Column
-    private Date date_creation;
+    private String date_creation;
 
     @Column
-    private Date date_modification;
+    private String date_modification;
 
     @Column
-    private Date date_archivage;
+    private String date_archivage;
 
     @OneToMany(mappedBy = "formation",fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private List<InstanceFormationEntity> instancesFormation;
@@ -46,6 +45,10 @@ public class FormationEntity {
     @JoinTable(name="formation-matiere",joinColumns = @JoinColumn(name = "formationId"),
             inverseJoinColumns = @JoinColumn(name = "matiereId"))
     private List<MatiereEntity> matieres;
+
+
+     {
+    }
 
 
 }
