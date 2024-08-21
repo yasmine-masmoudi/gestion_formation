@@ -9,11 +9,14 @@ import com.example.formation.models.FormationEntity;
 import com.example.formation.services.fascade.FormationService;
 import jakarta.persistence.EntityNotFoundException;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class FormationServiceImpl implements FormationService {
     private final FormationDao formationDao;
     private final FormationMapper formationMapper;
+
 
     public FormationServiceImpl(FormationDao formationDao) {
         this.formationDao = formationDao;
@@ -23,12 +26,11 @@ public class FormationServiceImpl implements FormationService {
     @Override
     public FormationResponseDTO saveFormation(FormationRequestDto formation) {
         FormationEntity formationEntity = formationMapper.toEntity(formation);
-
         List<FormationEntity> existingFormation = formationDao.findByTitre(formationEntity.getTitre());
         if (existingFormation != null && !existingFormation.isEmpty()) {
             throw new IllegalArgumentException("Une formation avec ce nom existe déjà.");
         }
-
+        formationEntity.setDate_creation(LocalDate.now().toString());
         FormationEntity saved = formationDao.save(formationEntity);
         return formationMapper.toResponseDto(saved);
     }
@@ -38,6 +40,7 @@ public class FormationServiceImpl implements FormationService {
         FormationEntity formationEntity = formationDao.findById(ID)
                 .orElseThrow(() -> new EntityNotFoundException("Formation not found"));
         return formationMapper.toResponseDto(formationEntity);
+
     }
 
     @Override
@@ -46,12 +49,13 @@ public class FormationServiceImpl implements FormationService {
         return formationMapper.toResponseDtoList(formationEntities);
     }
 
-
-
     @Override
     public List<FormationResponseDTO> getAllFormations() {
-        return List.of();
+        return formationDao.findAll().stream()
+                .map(formationMapper::toResponseDto)
+                .collect(Collectors.toList());
     }
+
 
     @Override
     public List<FormationResponseDTO> findbytitre(String titre) {
@@ -59,21 +63,34 @@ public class FormationServiceImpl implements FormationService {
         return formationMapper.toResponseDtoList(formationEntities);
     }
 
-
-
-
-
-
-
     @Override
-    public FormationResponseDTO updateFormation(FormationRequestDto formation, Long ID) {
-        // Implement update logic
-        return null;
+    public FormationResponseDTO archiverFormation(Long Id) {
+      FormationEntity formationEntity=formationDao.findById(Id).
+              orElseThrow(() -> new EntityNotFoundException("formation not found with id " + Id));
+      formationEntity.setStatut("archivé");
+      formationEntity.setDate_archivage(LocalDate.now().toString());
+      FormationEntity updated=formationDao.save(formationEntity);
+      return formationMapper.toResponseDto(updated);
+
     }
 
     @Override
-    public void deleteFormation(long id) {
-        // Implement delete logic
+    public FormationResponseDTO updateFormation(FormationRequestDto formation, Long id) {
+        FormationEntity existingFormation = formationDao.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Formation avec ID " + id + " n'existe pas."));
+        formationMapper.updateFormationFromDto(formation, existingFormation);
+
+        existingFormation.setTitre(formation.getTitre());
+        existingFormation.setNiveau(formation.getNiveau());
+        existingFormation.setDescription(formation.getDescription());
+        existingFormation.setStatut(formation.getStatut());
+
+        existingFormation.setDate_modification(LocalDate.now().toString());
+
+        FormationEntity updatedFormation = formationDao.save(existingFormation);
+
+
+        return formationMapper.toResponseDto(updatedFormation);
     }
 
     @Override
