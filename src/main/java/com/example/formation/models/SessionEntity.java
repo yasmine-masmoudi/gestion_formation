@@ -28,6 +28,9 @@ public class SessionEntity {
     private int nbreTotalFormation;
 
     @Column
+    private int nbreTotalHeures;
+
+    @Column
     private double prixTotalFormation;
 
     @Column
