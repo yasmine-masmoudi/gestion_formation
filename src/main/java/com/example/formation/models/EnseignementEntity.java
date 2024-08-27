@@ -18,6 +18,23 @@ public class EnseignementEntity implements Serializable {
 
     @EmbeddedId
     private EnseignementKey id;
+    @Column
+    private int nbre_heures;
+
+    @Column
+    private double prix_heures;
+
+    @Column
+    private String statut ="actif";
+
+    @Column
+    private String date_creation;
+
+    @Column
+    private String date_modification;
+
+    @Column
+    private String date_archivage;
 
 
 
@@ -37,11 +54,6 @@ public class EnseignementEntity implements Serializable {
     private MatiereEntity matiere;
 
 
-    @Column
-    private int nbre_heures;
-
-    @Column
-    private double prix_heures;
 
     @OneToMany(mappedBy = "enseignement",fetch = FetchType.EAGER,cascade = CascadeType.ALL)
     private List<CreditEntity> credits;
