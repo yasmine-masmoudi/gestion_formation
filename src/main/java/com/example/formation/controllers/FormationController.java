@@ -12,7 +12,7 @@ import java.util.List;
 @RequestMapping("/api/formations")
 public class FormationController {
 
-    private final FormationService formationService;
+    private  FormationService formationService;
 
     public FormationController(FormationService formationService) {
         this.formationService = formationService;
