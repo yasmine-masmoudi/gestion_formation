@@ -58,10 +58,10 @@ public class MatiereServiceImpl implements MatiereService {
             existingMatiere.setNom(matiereRequestDTO.getNom());
 
             // Convert the List<Long> to List<EnseignementEntity> using the mapper method
-            existingMatiere.setEnseignements(matiereMapper.toEnseignementEntities(matiereRequestDTO.getEnseignementIds()));
+           // existingMatiere.setEnseignements(matiereMapper.toEnseignementEntities(matiereRequestDTO.getEnseignementIds()));
 
             // Convert the List<Long> to List<FormationEntity> using the mapper method
-            existingMatiere.setFormations(matiereMapper.toFormationEntities(matiereRequestDTO.getFormationIds()));
+            //existingMatiere.setFormations(matiereMapper.toFormationEntities(matiereRequestDTO.getFormationIds()));
 
             // Save the updated entity back to the repository
             MatiereEntity updatedMatiere = matiereDao.save(existingMatiere);
