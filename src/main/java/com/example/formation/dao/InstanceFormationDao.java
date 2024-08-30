@@ -1,6 +1,6 @@
 package com.example.formation.dao;
 
-import com.example.formation.dto.InstanceFormationResponseDto;
+//import com.example.formation.dto.InstanceFormationResponseDto;
 import com.example.formation.models.EtudiantEntity;
 import com.example.formation.models.InstanceFormationEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,12 +15,12 @@ public interface InstanceFormationDao extends JpaRepository<InstanceFormationEnt
 
 
 
-    List<InstanceFormationEntity> findBydate_archivage(String date);
+    //List<InstanceFormationEntity> findBydate_archivage(String date);
 
     List<InstanceFormationEntity> findByStatut(String statut);
 
     List<InstanceFormationEntity> findByDebut(String startDate);
     List<InstanceFormationEntity> findByfin(String fin);
     List<InstanceFormationEntity> findByPrixBetween(int i, double prix);
-    List<InstanceFormationEntity> findBysession(int session);
+   // List<InstanceFormationEntity> findBysession(int session);
 }
