@@ -20,8 +20,5 @@ public class SeanceResponseDto {
     private String dateCreation;
     private String dateModification;
     private String dateArchivage;
-    private Long formateurId;
-    private Long instanceFormationId;
-    private Long salleId;
-    private List<Long> presenceEtudiantIds;
+
 }
