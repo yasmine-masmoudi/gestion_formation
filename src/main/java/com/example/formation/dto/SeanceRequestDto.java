@@ -17,8 +17,5 @@ public class SeanceRequestDto {
     private boolean realisee;
     private double somDepenses;
     private String statut;
-    private Long formateurId;
-    private Long instanceFormationId;
-    private Long salleId;
-    private List<Long> presenceEtudiantIds;
+
 }
