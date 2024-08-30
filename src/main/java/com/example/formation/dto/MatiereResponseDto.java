@@ -9,6 +9,5 @@ import java.util.List;
 public class MatiereResponseDto {
     private Long id;
     private String nom;
-    private List<EnseignementEntity> enseignements;
-    private List<FormationEntity> formations;
+
 }
