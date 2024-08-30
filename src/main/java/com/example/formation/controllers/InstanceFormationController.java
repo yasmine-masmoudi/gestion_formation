@@ -47,11 +47,11 @@ public class InstanceFormationController {
     }
 
 
-    @GetMapping("/search/dateArchivage")
+    /*@GetMapping("/search/dateArchivage")
     public ResponseEntity<List<InstanceFormationResponseDto>> findByDateArchivage(@RequestParam String date) {
         List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findBydate_archivage(date);
         return ResponseEntity.ok(responseDtos);
-    }
+    }*/
 
     @GetMapping("/search/statut")
     public ResponseEntity<List<InstanceFormationResponseDto>> findByStatut(@RequestParam String statut) {
@@ -65,11 +65,7 @@ public class InstanceFormationController {
         return ResponseEntity.ok(responseDtos);
     }
 
-    @GetMapping("/search/session")
-    public ResponseEntity<List<InstanceFormationResponseDto>> findBySession(@RequestParam int session) {
-        List<InstanceFormationResponseDto> responseDtos = instanceFormationService.findbysession(session);
-        return ResponseEntity.ok(responseDtos);
-    }
+
 
     @GetMapping("/search/prix")
     public ResponseEntity<List<InstanceFormationResponseDto>> findByPrixBetween(@RequestParam int minPrix, @RequestParam double maxPrix) {
