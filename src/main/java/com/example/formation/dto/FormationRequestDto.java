@@ -14,13 +14,11 @@ public class FormationRequestDto {
         private String niveau;
         private String description;
         private String statut;
-        private Date date_creation;
-        private Date date_modification;
+        private String date_creation;
+        private String date_modification;
         private Date date_archivage;
-        private List<Long> matieres; // IDs of MatiereEntity
-        private List<Long> instancesFormation; // IDs of InstanceFormationEntity
+
 
 
 }
-
 
