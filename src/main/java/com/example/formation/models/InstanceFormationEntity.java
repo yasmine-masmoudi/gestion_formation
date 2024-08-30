@@ -61,4 +61,5 @@ public class InstanceFormationEntity {
     private List<SeanceEntity> seances;
 
 
+
 }

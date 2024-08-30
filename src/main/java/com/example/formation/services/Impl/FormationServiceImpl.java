@@ -8,11 +8,13 @@ import com.example.formation.mappers.FormationMapper;
 import com.example.formation.models.FormationEntity;
 import com.example.formation.services.fascade.FormationService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
-
+@Service
 public class FormationServiceImpl implements FormationService {
     private final FormationDao formationDao;
     private final FormationMapper formationMapper;
@@ -43,11 +45,11 @@ public class FormationServiceImpl implements FormationService {
 
     }
 
-    @Override
-    public List<FormationResponseDTO> findBydate_archivage(String date) {
+   /* @Override
+    public List<FormationResponseDTO> findBydate_archivage(Date date) {
         List<FormationEntity> formationEntities = formationDao.findByDate_archivage(date);
         return formationMapper.toResponseDtoList(formationEntities);
-    }
+    }*/
 
     @Override
     public List<FormationResponseDTO> getAllFormations() {
@@ -68,7 +70,7 @@ public class FormationServiceImpl implements FormationService {
       FormationEntity formationEntity=formationDao.findById(Id).
               orElseThrow(() -> new EntityNotFoundException("formation not found with id " + Id));
       formationEntity.setStatut("archivé");
-      formationEntity.setDate_archivage(LocalDate.now().toString());
+     // formationEntity.setDate_archivage(Date);
       FormationEntity updated=formationDao.save(formationEntity);
       return formationMapper.toResponseDto(updated);
 

@@ -6,6 +6,7 @@ import com.example.formation.services.fascade.FormationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -30,11 +31,11 @@ public class FormationController {
         return ResponseEntity.ok(formation);
     }
 
-    @GetMapping("/date-archivage/{date}")
-    public ResponseEntity<List<FormationResponseDTO>> getFormationsByDateArchivage(@PathVariable String date) {
+    /*@GetMapping("/date-archivage/{date}")
+    public ResponseEntity<List<FormationResponseDTO>> getFormationsByDateArchivage(@PathVariable Date date) {
         List<FormationResponseDTO> formations = formationService.findBydate_archivage(date);
         return ResponseEntity.ok(formations);
-    }
+    }*/
 
     @GetMapping
     public ResponseEntity<List<FormationResponseDTO>> getAllFormations() {

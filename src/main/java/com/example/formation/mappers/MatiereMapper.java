@@ -10,14 +10,12 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-//@Mapper(componentModel = "spring", uses = {FormationMapper.class, EseignementMapper.class})
+@Mapper
 public interface MatiereMapper {
 
     MatiereMapper INSTANCE = Mappers.getMapper(MatiereMapper.class);
 
-
-    @Mapping(target = "formations", source = "formationIds")
-    @Mapping(target = "enseignements", source = "enseignementIds")  // Correction ici
+ // Correction ici
     MatiereEntity toEntity(MatiereRequestDto matiereRequestDTO);
 
     MatiereEntity toEntity(Long id);

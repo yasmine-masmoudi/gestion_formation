@@ -3,6 +3,7 @@ package com.example.formation.services.fascade;
 import com.example.formation.dto.FormationRequestDto;
 import com.example.formation.dto.FormationResponseDTO;
 
+import java.util.Date;
 import java.util.List;
 
 
@@ -11,7 +12,9 @@ public interface FormationService {
 
     FormationResponseDTO findById(Long ID);
 
-    List<FormationResponseDTO> findBydate_archivage(String date);
+    //List<FormationResponseDTO> findBydate_archivage(Date date);
+
+
 
 
     List<FormationResponseDTO> getAllFormations();

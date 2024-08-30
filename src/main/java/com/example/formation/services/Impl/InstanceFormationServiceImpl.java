@@ -8,6 +8,7 @@ import com.example.formation.dto.InstanceFormationResponseDto;
 import com.example.formation.models.FormationEntity;
 import com.example.formation.models.InstanceFormationEntity;
 import com.example.formation.mappers.InstanceFormationMapper;
+import com.example.formation.services.fascade.EnseignementService;
 import com.example.formation.services.fascade.FormationService;
 import com.example.formation.services.fascade.InstanceFormationService;
 import jakarta.persistence.EntityNotFoundException;
@@ -25,7 +26,7 @@ public class InstanceFormationServiceImpl implements InstanceFormationService {
     InstanceFormationMapper instanceFormationMapper;
 
     @Autowired
-   /* private EnseignementService enseignementService;*/
+    private EnseignementService enseignementService;
 
 
     private FormationService formationService;
@@ -54,12 +55,12 @@ public class InstanceFormationServiceImpl implements InstanceFormationService {
               return instanceFormationMapper.toResponseDto(formationEntity);
     }
 
-    @Override
+    /*@Override
     public List<InstanceFormationResponseDto> findBydate_archivage(String date) {
        return  instanceFormationDao.findBydate_archivage(date).stream()
                 .map(instanceFormationMapper::toResponseDto)
                 .collect(Collectors.toList());
-    }
+    }*/
 
     @Override
     public List<InstanceFormationResponseDto> getAllInstanceFormations(){
@@ -82,12 +83,7 @@ public class InstanceFormationServiceImpl implements InstanceFormationService {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<InstanceFormationResponseDto> findbysession(int session) {
-        return instanceFormationDao.findBysession(session).stream()
-                .map(instanceFormationMapper::toResponseDto)
-                .collect(Collectors.toList());
-    }
+
 
     @Override
     public List<InstanceFormationResponseDto> findbyfin(String fin) {
@@ -109,26 +105,26 @@ public class InstanceFormationServiceImpl implements InstanceFormationService {
         InstanceFormationEntity saved= instanceFormationDao.findById(ID).
                 orElseThrow(() -> new EntityNotFoundException("InstanceFormation not found"));
         instanceFormationMapper.updateEntityFromDto(Instanceformation,saved);
-        FormationResponseDTO formationResponseDTO = formationService.findById(Instanceformation.getFormationId());
+       /* FormationResponseDTO formationResponseDTO = formationService.findById(Instanceformation.getFormationId());
 
-        // Convert the DTO back to entity or use the entity as needed
+
         FormationEntity formation = new FormationEntity();
         formation.setId(formationResponseDTO.getId());
-        // Set other properties if necessary
+
 
         saved.setFormation(formation);
 
-
+*/
 
 
         saved.setDate_modification(String.valueOf(Instanceformation.getDateModification()));
-        saved.setDate_archivage(String.valueOf(Instanceformation.getDateArchivage()));
+      //  saved.setDate_archivage(String.valueOf(Instanceformation.getDateArchivage()));
         saved.setStatut(Instanceformation.getStatut());
         saved.setDebut(String.valueOf(Instanceformation.getDebut()));
         saved.setFin(String.valueOf(Instanceformation.getFin()));
-       /* saved.setEnseignements(Instanceformation.getEnseignements());*/
+        //saved.setEnseignements(Instanceformation.getEnseignements());
 
-        InstanceFormationEntity updatedInstanceFormation = instanceFormationDao.save(saved);
+       InstanceFormationEntity updatedInstanceFormation = instanceFormationDao.save(saved);
 
         return instanceFormationMapper.toResponseDto(updatedInstanceFormation);
     }

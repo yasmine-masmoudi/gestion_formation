@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -36,7 +37,7 @@ public class FormationEntity {
     private String date_modification;
 
     @Column
-    private String date_archivage;
+    private Date date_archivage;
 
     @OneToMany(mappedBy = "formation",fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private List<InstanceFormationEntity> instancesFormation;
