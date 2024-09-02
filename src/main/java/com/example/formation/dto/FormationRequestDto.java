@@ -17,6 +17,8 @@ public class FormationRequestDto {
         private String date_creation;
         private String date_modification;
         private Date date_archivage;
+        private List<InstanceFormationRequestDto> instancesFormation;
+        private List<MatiereRequestDto> matiere;
 
 
 
