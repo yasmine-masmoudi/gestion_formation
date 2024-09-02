@@ -1,11 +1,15 @@
 package com.example.formation.services.Impl;
 
 import com.example.formation.dao.FormationDao;
+import com.example.formation.dao.MatiereDao;
 import com.example.formation.dto.FormationRequestDto;
 import com.example.formation.dto.FormationResponseDTO;
 
+import com.example.formation.dto.MatiereResponseDto;
 import com.example.formation.mappers.FormationMapper;
+import com.example.formation.mappers.MatiereMapper;
 import com.example.formation.models.FormationEntity;
+import com.example.formation.models.MatiereEntity;
 import com.example.formation.services.fascade.FormationService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
@@ -17,12 +21,14 @@ import java.util.stream.Collectors;
 @Service
 public class FormationServiceImpl implements FormationService {
     private final FormationDao formationDao;
-    private final FormationMapper formationMapper;
+    private final FormationMapper formationMapper ;
 
 
-    public FormationServiceImpl(FormationDao formationDao) {
+
+    public FormationServiceImpl(FormationDao formationDao, FormationMapper formationMapper) {
         this.formationDao = formationDao;
-        this.formationMapper = FormationMapper.INSTANCE;
+        this.formationMapper = formationMapper;
+
     }
 
     @Override
@@ -81,6 +87,7 @@ public class FormationServiceImpl implements FormationService {
         FormationEntity existingFormation = formationDao.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Formation avec ID " + id + " n'existe pas."));
         formationMapper.updateFormationFromDto(formation, existingFormation);
+
 
         existingFormation.setTitre(formation.getTitre());
         existingFormation.setNiveau(formation.getNiveau());
