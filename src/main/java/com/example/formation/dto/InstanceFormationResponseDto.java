@@ -16,5 +16,6 @@ public class InstanceFormationResponseDto {
     private String dateCreation;
     private String dateModification;
     private String dateArchivage;
+    private FormationResponseDTO formation;
 
 }
