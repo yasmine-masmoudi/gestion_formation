@@ -17,6 +17,7 @@ public class InstanceFormationRequestDto {
     private String dateCreation;
     private String dateModification;
     private String dateArchivage;
+    private Long formationId;
 
 
 
