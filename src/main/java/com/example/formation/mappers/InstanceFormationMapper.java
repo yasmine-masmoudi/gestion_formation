@@ -10,16 +10,16 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {FormationMapper.class})
 public interface InstanceFormationMapper {
 
     InstanceFormationMapper INSTANCE = Mappers.getMapper(InstanceFormationMapper.class);
-
+    @Mapping(source = "formation", target = "formation")
 
     InstanceFormationResponseDto toResponseDto(InstanceFormationEntity entity);
 
 
-
+    @Mapping(source = "formationId", target = "formation.id")
     InstanceFormationEntity toEntity(InstanceFormationRequestDto requestDto);
 
 
