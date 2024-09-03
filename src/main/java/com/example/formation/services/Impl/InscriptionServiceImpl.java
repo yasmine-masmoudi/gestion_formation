@@ -3,10 +3,7 @@ package com.example.formation.services.Impl;
 import com.example.formation.dao.InscriptionDao;
 import com.example.formation.dao.EtudiantDao;
 import com.example.formation.dao.InstanceFormationDao;
-import com.example.formation.dto.InscriptionRequestDto;
-import com.example.formation.dto.InscriptionEtudiantDto;
-import com.example.formation.dto.InscriptionInstanceDto;
-import com.example.formation.dto.TrancheResponseDto;
+import com.example.formation.dto.*;
 import com.example.formation.exceptions.EntityNotFoundException;
 import com.example.formation.mappers.InscriptionMapper;
 import com.example.formation.models.*;
@@ -157,4 +154,6 @@ public class InscriptionServiceImpl implements InscriptionService {
                 })
                 .collect(Collectors.toList());
     }
+
+
 }
