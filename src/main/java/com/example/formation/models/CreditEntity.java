@@ -20,25 +20,25 @@ public class CreditEntity{
     private Long id;
 
     @Column
-    private double montant_complé;
+    private double montant_complet;
 
     @Column
     private String type;
 
     @Column
-    private String statut;
+    private String statut="actif";
 
     @Column
     private double avance;
 
     @Column
-    private Date date_creation;
+    private String date_creation;
 
     @Column
-    private Date date_modification;
+    private String date_modification;
 
     @Column
-    private Date date_archivage;
+    private String date_archivage;
 
     @ManyToOne
     private EnseignementEntity enseignement;
