@@ -9,6 +9,7 @@ import com.example.formation.models.MatiereEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -19,13 +20,13 @@ public interface FormationMapper {
 
     FormationMapper INSTANCE = Mappers.getMapper(FormationMapper.class);
 
-    @Mapping(source = "instancesFormation", target = "instancesFormation")
+    @Mapping(source = "instanceFormationIds", target = "instancesFormation")
     @Mapping(target = "matieres", source ="matiere")
 
     FormationEntity toEntity(FormationRequestDto dto);
 
-    @Mapping(source = "instancesFormation", target = "instancesFormation")
-    @Mapping(target = "matiere", source = " matieres")
+
+    @Mapping(target = "instancesFormation", source = " instancesFormation")
     FormationResponseDTO toResponseDto(FormationEntity entity);
 
     void updateFormationFromDto(FormationRequestDto dto, @MappingTarget FormationEntity entity);
@@ -33,5 +34,20 @@ public interface FormationMapper {
 
 
     List<FormationResponseDTO> toResponseDtoList(List<FormationEntity> formationEntities);
-
+    @Named("idsToInstances")
+    default List<InstanceFormationEntity> idsToInstances(List<Long> ids) {
+        return ids.stream()
+                .map(id -> {
+                    InstanceFormationEntity instance = new InstanceFormationEntity();
+                    instance.setId(id);
+                    return instance;
+                })
+                .collect(Collectors.toList());
+    }
+    @Named("instancesToIds")
+    default List<Long> instancesToIds(List<InstanceFormationEntity> instances) {
+        return instances.stream()
+                .map(InstanceFormationEntity::getId)
+                .collect(Collectors.toList());
+    }
 }

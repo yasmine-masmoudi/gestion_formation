@@ -9,6 +9,7 @@ import com.example.formation.mappers.InscriptionMapper;
 import com.example.formation.mappers.PresenceEtudiantMapper;
 import com.example.formation.models.EtudiantEntity;
 import com.example.formation.services.fascade.EtudiantService;
+import com.example.formation.services.fascade.InscriptionService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,16 +28,19 @@ public class EtudiantServiceImpl implements EtudiantService {
     private final EtudiantMapper etudiantMapper;
     private final InscriptionMapper inscriptionMapper;
     private final PresenceEtudiantMapper presenceMapper;
+    private final InscriptionService inscriptionService;
 
     @Autowired
     public EtudiantServiceImpl(EtudiantDao etudiantDao, InscriptionDao inscriptionDao, PresenceEtudiantDao presenceEtudiantDao,
-                               EtudiantMapper etudiantMapper, InscriptionMapper inscriptionMapper, PresenceEtudiantMapper presenceMapper) {
+                               EtudiantMapper etudiantMapper, InscriptionMapper inscriptionMapper, PresenceEtudiantMapper presenceMapper, InscriptionService yassmine, InscriptionService inscriptionService) {
         this.etudiantDao = etudiantDao;
         this.inscriptionDao = inscriptionDao;
         this.presenceEtudiantDao = presenceEtudiantDao;
         this.etudiantMapper = etudiantMapper;
         this.inscriptionMapper = inscriptionMapper;
         this.presenceMapper = presenceMapper;
+
+        this.inscriptionService = inscriptionService;
     }
 
     @Override
