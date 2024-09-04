@@ -10,11 +10,6 @@ import java.util.List;
 
 public interface InstanceFormationDao extends JpaRepository<InstanceFormationEntity,Long> {
 
-
-
-
-
-
     //List<InstanceFormationEntity> findBydate_archivage(String date);
 
     List<InstanceFormationEntity> findByStatut(String statut);
