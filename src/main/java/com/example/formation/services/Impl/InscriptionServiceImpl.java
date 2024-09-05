@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -153,6 +154,18 @@ public class InscriptionServiceImpl implements InscriptionService {
                     return dto;
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<InscriptionEtudiantDto> findByEtudiant(Long etudiantId) {
+        return inscriptionDao.findByEtudiantId(etudiantId).stream()
+                .map(inscriptionMapper::toEtudiantDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<InscriptionEntity> findById(InscriptionKey inscriptionId) {
+        return inscriptionDao.findById(inscriptionId);
     }
 
 

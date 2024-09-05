@@ -1,9 +1,12 @@
 package com.example.formation.services.fascade;
 
 import com.example.formation.dto.*;
+import com.example.formation.models.InscriptionEntity;
+import com.example.formation.models.InscriptionKey;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface InscriptionService {
 
@@ -25,5 +28,8 @@ public interface InscriptionService {
 
     List<InscriptionEtudiantDto> afficherListeInscriArchivees();  // Nouvelle méthode
 
+    List<InscriptionEtudiantDto> findByEtudiant(Long etudiantId);
 
+
+    Optional<InscriptionEntity> findById(InscriptionKey inscriptionId);
 }
