@@ -129,5 +129,11 @@ public class InstanceFormationServiceImpl implements InstanceFormationService {
         return instanceFormationMapper.toResponseDto(updatedInstanceFormation);
     }
 
+    @Override
+    public InstanceFormationEntity findEntityById(Long id) {
+        return instanceFormationDao.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Formation non trouvée avec l'id " + id));
+    }
+
 
 }

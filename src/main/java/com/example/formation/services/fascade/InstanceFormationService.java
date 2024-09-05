@@ -24,5 +24,7 @@ public interface InstanceFormationService {
     List<InstanceFormationResponseDto> findbystatut( String statut);
     InstanceFormationResponseDto updateInstanceFormation(InstanceFormationRequestDto Instanceformation,  Long ID);
 
+    InstanceFormationEntity findEntityById(Long id);
+
 
 }

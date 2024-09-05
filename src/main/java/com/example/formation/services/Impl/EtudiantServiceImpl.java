@@ -10,6 +10,7 @@ import com.example.formation.mappers.PresenceEtudiantMapper;
 import com.example.formation.models.EtudiantEntity;
 import com.example.formation.services.fascade.EtudiantService;
 import com.example.formation.services.fascade.InscriptionService;
+import com.example.formation.services.fascade.PresenceEtudiantService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,24 +24,17 @@ public class EtudiantServiceImpl implements EtudiantService {
 
 
     private final EtudiantDao etudiantDao;
-    private final InscriptionDao inscriptionDao;
-    private final PresenceEtudiantDao presenceEtudiantDao;
     private final EtudiantMapper etudiantMapper;
-    private final InscriptionMapper inscriptionMapper;
-    private final PresenceEtudiantMapper presenceMapper;
     private final InscriptionService inscriptionService;
+    private final PresenceEtudiantService presenceEtudiantService;
 
     @Autowired
-    public EtudiantServiceImpl(EtudiantDao etudiantDao, InscriptionDao inscriptionDao, PresenceEtudiantDao presenceEtudiantDao,
-                               EtudiantMapper etudiantMapper, InscriptionMapper inscriptionMapper, PresenceEtudiantMapper presenceMapper, InscriptionService yassmine, InscriptionService inscriptionService) {
+    public EtudiantServiceImpl(EtudiantDao etudiantDao, EtudiantMapper etudiantMapper,
+                               InscriptionService inscriptionService, PresenceEtudiantService presenceEtudiantService) {
         this.etudiantDao = etudiantDao;
-        this.inscriptionDao = inscriptionDao;
-        this.presenceEtudiantDao = presenceEtudiantDao;
         this.etudiantMapper = etudiantMapper;
-        this.inscriptionMapper = inscriptionMapper;
-        this.presenceMapper = presenceMapper;
-
         this.inscriptionService = inscriptionService;
+        this.presenceEtudiantService = presenceEtudiantService;
     }
 
     @Override
@@ -93,16 +87,19 @@ public class EtudiantServiceImpl implements EtudiantService {
 
     @Override
     public List<InscriptionEtudiantDto> getInscriptions(Long id) {
-        return inscriptionDao.findByEtudiantId(id).stream()
-                .map(inscriptionMapper::toEtudiantDto)
-                .collect(Collectors.toList());
+        return inscriptionService.findByEtudiant(id);
     }
+
 
     @Override
     public List<PresenceParEtudiantDto> getPresencesEtudiant(Long id) {
-        return presenceEtudiantDao.findByEtudiantId(id).stream()
-                .map(presenceMapper::toDto)
-                .collect(Collectors.toList());
+        return presenceEtudiantService.findByEtudiant(id);
+    }
+
+    @Override
+    public EtudiantEntity findEntityById(Long id) {
+        return etudiantDao.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Etudiant non trouvé avec l'id " + id));
     }
 
 }

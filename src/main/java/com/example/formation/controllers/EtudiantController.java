@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/etudiants")
-public class EtudiantController {
+public class    EtudiantController {
 
     @Autowired
     private EtudiantService etudiantService;
@@ -56,15 +56,15 @@ public class EtudiantController {
     }
 
 
-    // Endpoint to get all inscriptions for a student
     @GetMapping("/{id}/inscriptions")
-    public List<InscriptionEtudiantDto> getInscriptions(@PathVariable Long id) {
-        return etudiantService.getInscriptions(id);
+    public ResponseEntity<List<InscriptionEtudiantDto>> getInscriptions(@PathVariable Long id) {
+        List<InscriptionEtudiantDto> inscriptions = etudiantService.getInscriptions(id);
+        return ResponseEntity.ok(inscriptions);
     }
 
-    // Endpoint to get all presences for a student
     @GetMapping("/{id}/presences")
-    public List<PresenceParEtudiantDto> getPresencesEtudiant(@PathVariable Long id) {
-        return etudiantService.getPresencesEtudiant(id);
+    public ResponseEntity<List<PresenceParEtudiantDto>> getPresences(@PathVariable Long id) {
+        List<PresenceParEtudiantDto> presences = etudiantService.getPresencesEtudiant(id);
+        return ResponseEntity.ok(presences);
     }
 }
