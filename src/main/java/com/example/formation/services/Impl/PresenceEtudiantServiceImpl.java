@@ -1,4 +1,4 @@
-package com.example.formation.services.impl;
+package com.example.formation.services.Impl;
 
 import com.example.formation.dao.PresenceEtudiantDao;
 import com.example.formation.dao.EtudiantDao;
@@ -13,6 +13,7 @@ import com.example.formation.models.PresenceEtudiantKey;
 import com.example.formation.models.EtudiantEntity;
 import com.example.formation.models.SeanceEntity;
 import com.example.formation.services.fascade.PresenceEtudiantService;
+import com.example.formation.services.fascade.SeanceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,14 +25,14 @@ public class PresenceEtudiantServiceImpl implements PresenceEtudiantService {
 
     private final PresenceEtudiantDao presenceEtudiantDao;
     private final EtudiantDao etudiantDao;
-    private final SeanceDao seanceDao;
+    private final SeanceService seanceService; // Remplacez le DAO par le service
     private final PresenceEtudiantMapper mapper;
 
     @Autowired
-    public PresenceEtudiantServiceImpl(PresenceEtudiantDao presenceEtudiantDao, EtudiantDao etudiantDao, SeanceDao seanceDao, PresenceEtudiantMapper mapper) {
+    public PresenceEtudiantServiceImpl(PresenceEtudiantDao presenceEtudiantDao, EtudiantDao etudiantDao, SeanceDao seanceDao, SeanceService seanceService, PresenceEtudiantMapper mapper) {
         this.presenceEtudiantDao = presenceEtudiantDao;
         this.etudiantDao = etudiantDao;
-        this.seanceDao = seanceDao;
+        this.seanceService = seanceService;
         this.mapper = mapper;
     }
 
@@ -39,8 +40,9 @@ public class PresenceEtudiantServiceImpl implements PresenceEtudiantService {
     public PresenceParEtudiantDto save(PresenceEtudiantRequestDto presenceEtudiantRequestDto) {
         EtudiantEntity etudiant = etudiantDao.findById(presenceEtudiantRequestDto.getEtudiantId())
                 .orElseThrow(() -> new EntityNotFoundException("Etudiant not found with id " + presenceEtudiantRequestDto.getEtudiantId()));
-        SeanceEntity seance = seanceDao.findById(presenceEtudiantRequestDto.getSeanceId())
+        SeanceEntity seance = seanceService.findById(presenceEtudiantRequestDto.getSeanceId())
                 .orElseThrow(() -> new EntityNotFoundException("Seance not found with id " + presenceEtudiantRequestDto.getSeanceId()));
+
 
         PresenceEtudiantEntity presenceEtudiantEntity = mapper.toEntity(presenceEtudiantRequestDto);
 

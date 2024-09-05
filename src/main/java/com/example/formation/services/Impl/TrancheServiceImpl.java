@@ -8,6 +8,7 @@ import com.example.formation.exceptions.EntityNotFoundException;
 import com.example.formation.mappers.TrancheMapper;
 import com.example.formation.models.TrancheEntity;
 import com.example.formation.models.InscriptionEntity;
+import com.example.formation.services.fascade.InscriptionService;
 import com.example.formation.services.fascade.TrancheService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,19 +20,19 @@ import java.util.stream.Collectors;
 public class TrancheServiceImpl implements TrancheService {
 
     private final TrancheDao trancheDao;
-    private final InscriptionDao inscriptionDao;
+    private final InscriptionService inscriptionService;
     private final TrancheMapper trancheMapper;
 
     @Autowired
-    public TrancheServiceImpl(TrancheDao trancheDao, InscriptionDao inscriptionDao, TrancheMapper trancheMapper) {
+    public TrancheServiceImpl(TrancheDao trancheDao, InscriptionDao inscriptionDao, InscriptionService inscriptionService, TrancheMapper trancheMapper) {
         this.trancheDao = trancheDao;
-        this.inscriptionDao = inscriptionDao;
+        this.inscriptionService = inscriptionService;
         this.trancheMapper = trancheMapper;
     }
 
     @Override
     public TrancheResponseDto save(TrancheRequestDto trancheRequestDto) {
-        InscriptionEntity inscription = inscriptionDao.findById(trancheRequestDto.getInscriptionId())
+        InscriptionEntity inscription = inscriptionService.findById(trancheRequestDto.getInscriptionId())
                 .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + trancheRequestDto.getInscriptionId()));
 
         TrancheEntity trancheEntity = trancheMapper.toEntity(trancheRequestDto);

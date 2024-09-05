@@ -26,4 +26,7 @@ public interface EtudiantService {
     List<InscriptionEtudiantDto> getInscriptions(Long id);
 
     List<PresenceParEtudiantDto> getPresencesEtudiant(Long id);
+
+    EtudiantEntity findEntityById(Long id);
+
 }

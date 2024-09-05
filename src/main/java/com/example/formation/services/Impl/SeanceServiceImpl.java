@@ -8,11 +8,14 @@ import com.example.formation.models.FormationEntity;
 import com.example.formation.models.SeanceEntity;
 import com.example.formation.services.fascade.SeanceService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
+@Service
 public class SeanceServiceImpl implements SeanceService {
     private SeanceDao seanceDao;
     private SeanceMapper seancemapper;
@@ -52,5 +55,10 @@ public class SeanceServiceImpl implements SeanceService {
     public List<SeanceResponseDto> findSeancesByStatut(String statut) {
         List<SeanceEntity> seance=seanceDao.findSeanceByStatut(statut);
         return (List<SeanceResponseDto>) seancemapper.toResponseDtoList(seance);
+    }
+
+    @Override
+    public Optional<SeanceEntity> findById(Long id) {
+        return seanceDao.findById(id); // Utilisation de la méthode fournie par JpaRepository
     }
 }
