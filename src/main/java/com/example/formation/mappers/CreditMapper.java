@@ -7,6 +7,7 @@ import com.example.formation.models.EnseignementEntity;
 import com.example.formation.models.EnseignementKey;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
@@ -20,7 +21,7 @@ public interface CreditMapper {
             @Mapping(source = "montantComplet", target = "montant_complet"),
             @Mapping(source = "type", target = "type"),
             @Mapping(source = "avance", target = "avance"),
-            @Mapping(source = "enseignementId", target = "enseignement.id") // Use custom method to map enseignementId to EnseignementKey
+            @Mapping(source = "enseignementId", target = "enseignement.id") // Map enseignementId to EnseignementKey
     })
     CreditEntity toEntity(CreditRequestDto creditRequestDto);
 
@@ -37,13 +38,22 @@ public interface CreditMapper {
     })
     CreditResponseDto toDto(CreditEntity creditEntity);
 
+    // Mapping for updating CreditEntity from CreditRequestDto
+    @Mappings({
+            @Mapping(source = "montantComplet", target = "montant_complet"),
+            @Mapping(source = "type", target = "type"),
+            @Mapping(source = "avance", target = "avance"),
+            @Mapping(source = "enseignementId", target = "enseignement.id") // Update enseignement ID
+    })
+    void updateEntityFromDto(CreditRequestDto creditRequestDto, @MappingTarget CreditEntity creditEntity);
+
     // Custom mapping method to map enseignementId (Long) to EnseignementKey
     default EnseignementKey map(Long enseignementId) {
         if (enseignementId == null) {
             return null;
         }
         EnseignementKey key = new EnseignementKey();
-        key.setInst_formation_id(enseignementId); // Map the enseignementId to the appropriate key field
+        key.setInst_formation_id(enseignementId); // Map enseignementId to the appropriate key field
         // Set other parts of EnseignementKey as needed
         return key;
     }
@@ -58,4 +68,3 @@ public interface CreditMapper {
         return enseignement;
     }
 }
-
