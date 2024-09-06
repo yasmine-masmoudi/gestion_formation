@@ -13,4 +13,8 @@ public interface SessionService {
     SessionResponseDto findById(Long id);
     SessionResponseDto archiver(Long id);
     List<SessionResponseDto> findArchived();
+    void updateSessionStatus();
+    List<SessionResponseDto> findByStatut(String statut);
+    List<SessionResponseDto> findCurrentSessions();
+    void updateSessionMetrics(Long sessionId);
 }
