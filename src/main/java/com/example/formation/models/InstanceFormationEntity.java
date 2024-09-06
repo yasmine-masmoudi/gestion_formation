@@ -1,5 +1,6 @@
 package com.example.formation.models;
 
+import com.example.formation.listeners.InstanceFormationListener;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +13,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@EntityListeners(InstanceFormationListener.class)  // Lien avec le listener
 public class InstanceFormationEntity {
 
     @Id
