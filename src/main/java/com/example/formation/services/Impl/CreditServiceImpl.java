@@ -60,4 +60,30 @@ public class CreditServiceImpl implements CreditService {
         List<CreditEntity> creditEntities = creditRepository.findByEnseignement_Formateur_Id(formateurId);
         return creditEntities.stream().map(creditMapper::toDto).collect(Collectors.toList());
     }
+
+    @Override
+    public void deleteCredit(Long creditId) {
+        creditRepository.deleteById(creditId);
+    }
+
+    @Override
+    public List<CreditResponseDto> findAllCredits() {
+        return creditRepository.findAll().stream()
+                .map(creditMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CreditResponseDto> getArchivedCredits() {
+        List<CreditEntity> archivedCredits = creditRepository.findByStatut("archivé");
+        return archivedCredits.stream()
+                .map(creditMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public CreditResponseDto findCreditById(Long creditId) {
+        CreditEntity creditEntity = creditRepository.findById(creditId).orElseThrow(() -> new RuntimeException("Credit not found"));
+        return creditMapper.toDto(creditEntity);
+    }
 }
