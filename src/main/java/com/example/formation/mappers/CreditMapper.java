@@ -1,5 +1,4 @@
 package com.example.formation.mappers;
-
 import com.example.formation.dto.CreditRequestDto;
 import com.example.formation.dto.CreditResponseDto;
 import com.example.formation.models.CreditEntity;
@@ -15,7 +14,6 @@ import org.mapstruct.factory.Mappers;
 public interface CreditMapper {
 
     CreditMapper INSTANCE = Mappers.getMapper(CreditMapper.class);
-
     // Mapping CreditRequestDto to CreditEntity
     @Mappings({
             @Mapping(source = "montantComplet", target = "montant_complet"),
@@ -36,7 +34,7 @@ public interface CreditMapper {
             @Mapping(source = "date_archivage", target = "dateArchivage"),
             @Mapping(source = "enseignement", target = "enseignement") // Map EnseignementEntity to EnseignementResponseDto
     })
-    CreditResponseDto toDto(CreditEntity creditEntity);
+    CreditResponseDto toDto(CreditEntity creditEntity); // You can name it toDto or toResponseDto
 
     // Mapping for updating CreditEntity from CreditRequestDto
     @Mappings({
@@ -53,8 +51,7 @@ public interface CreditMapper {
             return null;
         }
         EnseignementKey key = new EnseignementKey();
-        key.setInst_formation_id(enseignementId); // Map enseignementId to the appropriate key field
-        // Set other parts of EnseignementKey as needed
+        key.setInst_formation_id(enseignementId);
         return key;
     }
 
@@ -66,5 +63,4 @@ public interface CreditMapper {
         EnseignementEntity enseignement = new EnseignementEntity();
         enseignement.setId(map(enseignementId)); // Map enseignementId to EnseignementKey
         return enseignement;
-    }
-}
+    }}
