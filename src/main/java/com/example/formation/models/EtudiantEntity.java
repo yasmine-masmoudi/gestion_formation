@@ -28,7 +28,7 @@ public class EtudiantEntity {
     private  String prenom;
 
     @Column
-    private String num_tel;
+    private String numTel;
 
     @Column
     private  String email;
@@ -37,7 +37,7 @@ public class EtudiantEntity {
     private String statut ="actif";
 
 
-    @Column
+    @Column(name = "date_creation")
     private String date_creation;
 
     @Column
