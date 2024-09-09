@@ -3,15 +3,18 @@ package com.example.formation.controllers;
 import com.example.formation.dto.TrancheRequestDto;
 import com.example.formation.dto.TrancheResponseDto;
 import com.example.formation.services.fascade.TrancheService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/tranches")
+@Validated
 public class TrancheController {
 
     private final TrancheService trancheService;
@@ -22,14 +25,14 @@ public class TrancheController {
     }
 
     @PostMapping
-    public ResponseEntity<TrancheResponseDto> createTranche(@RequestBody TrancheRequestDto trancheRequestDto) {
+    public ResponseEntity<TrancheResponseDto> createTranche( @RequestBody TrancheRequestDto trancheRequestDto) {
         TrancheResponseDto responseDto = trancheService.save(trancheRequestDto);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
 
     @PutMapping("/{trancheId}")
     public ResponseEntity<TrancheResponseDto> updateTranche(
-            @RequestBody TrancheRequestDto trancheRequestDto,
+            @Valid @RequestBody TrancheRequestDto trancheRequestDto,
             @PathVariable Long trancheId) {
         TrancheResponseDto responseDto = trancheService.update(trancheRequestDto, trancheId);
         return new ResponseEntity<>(responseDto, HttpStatus.OK);
