@@ -10,10 +10,10 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EtudiantResponseDto {
-    private Long id;
+
     private String nom;
     private String prenom;
-    private String num_tel;
+    private String numTel;
     private String email;
     private String statut;
     private String date_creation;
