@@ -52,14 +52,7 @@ public class TrancheServiceImpl implements TrancheService {
         TrancheEntity trancheEntity = trancheDao.findById(trancheId)
                 .orElseThrow(() -> new EntityNotFoundException("Tranche non trouvée avec l'id " + trancheId));
 
-        trancheMapper.toEntity(trancheRequestDto); // Utilise MapStruct pour mapper les champs
-        trancheEntity.setValeur(trancheRequestDto.getValeur());
-        trancheEntity.setType(trancheRequestDto.getType());
-        trancheEntity.setDate(trancheRequestDto.getDate());
-        trancheEntity.setStatut(trancheRequestDto.getStatut());
-        trancheEntity.setDate_creation(trancheRequestDto.getDateCreation());
-        trancheEntity.setDate_modification(trancheRequestDto.getDateModification());
-        trancheEntity.setDate_archivage(trancheRequestDto.getDateArchivage());
+        trancheMapper.updateEntityFromDto(trancheRequestDto, trancheEntity);
 
         TrancheEntity updated = trancheDao.save(trancheEntity);
 
@@ -102,7 +95,6 @@ public class TrancheServiceImpl implements TrancheService {
                 .collect(Collectors.toList());
     }
 
-
     @Override
     public TrancheResponseDto archiver(Long trancheId) {
         TrancheEntity trancheEntity = trancheDao.findById(trancheId)
@@ -118,6 +110,4 @@ public class TrancheServiceImpl implements TrancheService {
                 .map(trancheMapper::toDto)
                 .collect(Collectors.toList());
     }
-
-
 }

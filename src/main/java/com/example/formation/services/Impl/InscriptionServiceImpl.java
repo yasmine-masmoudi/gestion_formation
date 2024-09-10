@@ -11,6 +11,8 @@ import com.example.formation.services.fascade.InscriptionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -167,6 +169,28 @@ public class InscriptionServiceImpl implements InscriptionService {
     public Optional<InscriptionEntity> findById(InscriptionKey inscriptionId) {
         return inscriptionDao.findById(inscriptionId);
     }
+
+    @Override
+    public List<InscriptionEtudiantDto> findByDateRange(String startDate, String endDate) {
+        LocalDate start = LocalDate.parse(startDate, DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate end = LocalDate.parse(endDate, DateTimeFormatter.ISO_LOCAL_DATE);
+
+        return inscriptionDao.findAll().stream()
+                .filter(inscription -> {
+                    LocalDate dateInscription = LocalDate.parse(inscription.getDate_creation(), DateTimeFormatter.ISO_LOCAL_DATE);
+                    return (dateInscription.isAfter(start) || dateInscription.isEqual(start)) && (dateInscription.isBefore(end) || dateInscription.isEqual(end));
+                })
+                .map(inscriptionMapper::toEtudiantDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<InscriptionEtudiantDto> findByStatut(String statut) {
+        return inscriptionDao.findByStatut(statut).stream()
+                .map(inscriptionMapper::toEtudiantDto)
+                .collect(Collectors.toList());
+    }
+
 
 
 }
