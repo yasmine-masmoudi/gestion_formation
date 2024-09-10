@@ -31,11 +31,7 @@ public class TrancheController {
 
     @PutMapping("/{trancheId}")
     public ResponseEntity<TrancheResponseDto> updateTranche(
-<<<<<<< Updated upstream
-            @RequestBody TrancheRequestDto trancheRequestDto,
-=======
              @RequestBody TrancheRequestDto trancheRequestDto,
->>>>>>> Stashed changes
             @PathVariable Long trancheId) {
         TrancheResponseDto responseDto = trancheService.update(trancheRequestDto, trancheId);
         return new ResponseEntity<>(responseDto, HttpStatus.OK);

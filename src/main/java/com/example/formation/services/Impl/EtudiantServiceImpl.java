@@ -15,19 +15,13 @@ import com.example.formation.specifications.EtudiantSpecification;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-<<<<<<< Updated upstream
-=======
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
->>>>>>> Stashed changes
 import org.springframework.stereotype.Service;
-
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class EtudiantServiceImpl implements EtudiantService {
@@ -87,13 +81,6 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantMapper.toDto(updated);
     }
 
-<<<<<<< Updated upstream
-    @Override
-    public List<EtudiantResponseDto> findAll() {
-        return etudiantDao.findAll().stream()
-                .map(etudiantMapper::toDto)
-                .collect(Collectors.toList());
-=======
     public Page<EtudiantResponseDto> findAll(int page, int size, String nom, String prenom, String statut, String sortBy) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
 
@@ -111,13 +98,14 @@ public class EtudiantServiceImpl implements EtudiantService {
 
         Page<EtudiantEntity> etudiantsPage = etudiantDao.findAll(spec, pageable);
         return etudiantsPage.map(etudiantMapper::toDto);
->>>>>>> Stashed changes
+
     }
 
 
 
     @Override
-    public List<InscriptionEtudiantDto> getInscriptions(Long id) {
+    public List
+            <InscriptionEtudiantDto> getInscriptions(Long id) {
         return inscriptionService.findByEtudiant(id);
     }
 
