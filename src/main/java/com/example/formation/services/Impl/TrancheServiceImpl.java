@@ -1,7 +1,6 @@
 package com.example.formation.services.Impl;
 
 import com.example.formation.dao.TrancheDao;
-import com.example.formation.dao.InscriptionDao;
 import com.example.formation.dto.TrancheRequestDto;
 import com.example.formation.dto.TrancheResponseDto;
 import com.example.formation.exceptions.EntityNotFoundException;
@@ -28,7 +27,7 @@ public class TrancheServiceImpl implements TrancheService {
     private final TrancheMapper trancheMapper;
 
     @Autowired
-    public TrancheServiceImpl(TrancheDao trancheDao, InscriptionDao inscriptionDao, InscriptionService inscriptionService, TrancheMapper trancheMapper) {
+    public TrancheServiceImpl(TrancheDao trancheDao, InscriptionService inscriptionService, TrancheMapper trancheMapper) {
         this.trancheDao = trancheDao;
         this.inscriptionService = inscriptionService;
         this.trancheMapper = trancheMapper;
