@@ -5,6 +5,7 @@ import com.example.formation.dto.EtudiantResponseDto;
 import com.example.formation.dto.InscriptionEtudiantDto;
 import com.example.formation.dto.PresenceParEtudiantDto;
 import com.example.formation.services.fascade.EtudiantService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ public class    EtudiantController {
     @Autowired
     private EtudiantService etudiantService;
 
+<<<<<<< Updated upstream
     @GetMapping("")
     public ResponseEntity<List<EtudiantResponseDto>> getEtudiants() {
         List<EtudiantResponseDto> etudiants = etudiantService.findAll();
@@ -27,6 +29,24 @@ public class    EtudiantController {
 
     @PostMapping("")
     public ResponseEntity<EtudiantResponseDto> save(@RequestBody EtudiantRequestDto etudiantRequestDto) {
+=======
+    @GetMapping("/search")
+    public Page<EtudiantResponseDto> searchEtudiants(
+            @RequestParam(defaultValue = "") String nom,
+            @RequestParam(defaultValue = "") String prenom,
+            @RequestParam(defaultValue = "") String statut,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy // Nouveau paramètre pour le tri
+    ) {
+        return etudiantService.findAll(page, size, nom, prenom, statut, sortBy);
+    }
+
+
+
+    @PostMapping("/etudiants")
+    public ResponseEntity<EtudiantResponseDto> save(@Valid @RequestBody EtudiantRequestDto etudiantRequestDto) {
+>>>>>>> Stashed changes
         EtudiantResponseDto etudiantResponseDto = etudiantService.save(etudiantRequestDto);
         return new ResponseEntity<>(etudiantResponseDto, HttpStatus.CREATED);
     }
@@ -43,8 +63,13 @@ public class    EtudiantController {
         return ResponseEntity.ok(etudiantResponseDto);
     }
 
+<<<<<<< Updated upstream
     @PutMapping("/{id}")
     public ResponseEntity<EtudiantResponseDto> update(@RequestBody EtudiantRequestDto etudiantRequestDto, @PathVariable Long id) {
+=======
+    @PutMapping("/etudiants/{id}")
+    public ResponseEntity<EtudiantResponseDto> update(@Valid @RequestBody EtudiantRequestDto etudiantRequestDto, @PathVariable Long id) {
+>>>>>>> Stashed changes
         EtudiantResponseDto etudiantResponseDto = etudiantService.update(etudiantRequestDto, id);
         return ResponseEntity.accepted().body(etudiantResponseDto);
     }

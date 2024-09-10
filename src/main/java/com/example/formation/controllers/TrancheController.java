@@ -4,6 +4,8 @@ import com.example.formation.dto.TrancheRequestDto;
 import com.example.formation.dto.TrancheResponseDto;
 import com.example.formation.services.fascade.TrancheService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +31,11 @@ public class TrancheController {
 
     @PutMapping("/{trancheId}")
     public ResponseEntity<TrancheResponseDto> updateTranche(
+<<<<<<< Updated upstream
             @RequestBody TrancheRequestDto trancheRequestDto,
+=======
+             @RequestBody TrancheRequestDto trancheRequestDto,
+>>>>>>> Stashed changes
             @PathVariable Long trancheId) {
         TrancheResponseDto responseDto = trancheService.update(trancheRequestDto, trancheId);
         return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -48,10 +54,18 @@ public class TrancheController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TrancheResponseDto>> getAllTranches() {
-        List<TrancheResponseDto> responseDtos = trancheService.findAll();
+    public ResponseEntity<List<TrancheResponseDto>> getAllTranches(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String statut,
+            @RequestParam(required = false) Double valeur,
+            @RequestParam(required = false) String type) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        List<TrancheResponseDto> responseDtos = trancheService.findAll(pageable, statut, valeur, type);
         return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
+
 
     // Nouvelle méthode pour archiver une tranche
     @PutMapping("/archiver/{trancheId}")

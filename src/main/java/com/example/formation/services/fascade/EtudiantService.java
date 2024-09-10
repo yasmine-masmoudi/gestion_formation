@@ -20,8 +20,12 @@ public interface EtudiantService {
 
     EtudiantResponseDto update(EtudiantRequestDto clientRequestDto,Long id);
 
+<<<<<<< Updated upstream
     List<EtudiantResponseDto> findAll();
 
+=======
+    Page<EtudiantResponseDto> findAll(int page, int size, String nom, String prenom, String statut, String sortBy);
+>>>>>>> Stashed changes
 
     List<InscriptionEtudiantDto> getInscriptions(Long id);
 

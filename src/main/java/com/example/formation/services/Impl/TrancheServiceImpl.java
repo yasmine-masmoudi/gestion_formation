@@ -10,7 +10,11 @@ import com.example.formation.models.TrancheEntity;
 import com.example.formation.models.InscriptionEntity;
 import com.example.formation.services.fascade.InscriptionService;
 import com.example.formation.services.fascade.TrancheService;
+import com.example.formation.specifications.TrancheSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -77,8 +81,23 @@ public class TrancheServiceImpl implements TrancheService {
     }
 
     @Override
-    public List<TrancheResponseDto> findAll() {
-        return trancheDao.findAll().stream()
+    public List<TrancheResponseDto> findAll(Pageable pageable, String statut, Double valeur, String type) {
+        Specification<TrancheEntity> specification = Specification.where(null);
+
+        if (statut != null && !statut.isEmpty()) {
+            specification = specification.and(TrancheSpecification.hasStatut(statut));
+        }
+
+        if (valeur != null) {
+            specification = specification.and(TrancheSpecification.hasValeur(valeur));
+        }
+
+        if (type != null && !type.isEmpty()) {
+            specification = specification.and(TrancheSpecification.hasType(type));
+        }
+
+        Page<TrancheEntity> tranchePage = trancheDao.findAll(specification, pageable);
+        return tranchePage.stream()
                 .map(trancheMapper::toDto)
                 .collect(Collectors.toList());
     }
