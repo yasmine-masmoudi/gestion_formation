@@ -18,6 +18,7 @@ public interface FormateurMapper {
  @Mapping(source = "prenom", target = "prenom")
  @Mapping(source = "num_tel", target = "num_tel")
  @Mapping(source = "email", target = "email")
+ @Mapping(source = "CIN", target = "CIN")
  @Mapping(source = "specialité", target = "specialité")
  @Mapping(source = "statut", target = "statut")
  @Mapping(source = "date_creation", target = "date_creation")
@@ -30,6 +31,7 @@ public interface FormateurMapper {
  @Mapping(source = "prenom", target = "prenom")
  @Mapping(source = "num_tel", target = "num_tel")
  @Mapping(source = "email", target = "email")
+ @Mapping(source = "CIN", target = "CIN")
  @Mapping(source = "specialité", target = "specialité")
  FormateurEntity toFormateurEntity(FormateurRequestDto formateurRequestDto);
 

@@ -13,6 +13,7 @@ public class FormateurResponseDto {
     private String prenom;
     private String num_tel;
     private String email;
+    private String CIN;
     private String specialité;
     private String statut;
     private String date_creation;

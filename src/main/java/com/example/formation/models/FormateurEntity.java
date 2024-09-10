@@ -22,6 +22,9 @@ public class FormateurEntity {
     private Long id;
 
     @Column
+    private String CIN;
+
+    @Column
     private String nom;
 
     @Column
