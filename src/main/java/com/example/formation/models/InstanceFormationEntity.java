@@ -36,7 +36,7 @@ public class InstanceFormationEntity {
     private  String fin;
 
     @Column
-    private String statut;
+    private String statut="actif";
 
     @Column
     private String date_creation;
