@@ -32,4 +32,9 @@ public interface InscriptionService {
 
 
     Optional<InscriptionEntity> findById(InscriptionKey inscriptionId);
+
+    List<InscriptionEtudiantDto> findByStatut(String statut);
+
+    List<InscriptionEtudiantDto> findByDateRange(String startDate, String endDate);
+
 }

@@ -5,6 +5,7 @@ import com.example.formation.dto.TrancheResponseDto;
 import com.example.formation.models.TrancheEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface TrancheMapper {
@@ -14,4 +15,6 @@ public interface TrancheMapper {
 
     @Mapping(source = "inscription.id", target = "inscriptionId")
     TrancheResponseDto toDto(TrancheEntity entity);
+
+    void updateEntityFromDto(TrancheRequestDto trancheRequestDto, @MappingTarget TrancheEntity trancheEntity);
 }

@@ -64,4 +64,22 @@ public class SessionController {
         List<SessionResponseDto> responseDtos = sessionService.findArchived();
         return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
+
+    @GetMapping("/statut")
+    public ResponseEntity<List<SessionResponseDto>> getSessionsByStatut(@RequestParam String statut) {
+        List<SessionResponseDto> responseDtos = sessionService.findByStatut(statut);
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+
+    @GetMapping("/current")
+    public ResponseEntity<List<SessionResponseDto>> getCurrentSessions() {
+        List<SessionResponseDto> responseDtos = sessionService.findCurrentSessions();
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+
+    @PutMapping("/metrics/{sessionId}")
+    public ResponseEntity<Void> updateSessionMetrics(@PathVariable Long sessionId) {
+        sessionService.updateSessionMetrics(sessionId);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
 }

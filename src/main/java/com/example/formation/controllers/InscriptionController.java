@@ -1,9 +1,6 @@
 package com.example.formation.controllers;
 
-import com.example.formation.dto.InscriptionRequestDto;
-import com.example.formation.dto.InscriptionEtudiantDto;
-import com.example.formation.dto.InscriptionInstanceDto;
-import com.example.formation.dto.TrancheResponseDto;
+import com.example.formation.dto.*;
 import com.example.formation.services.fascade.InscriptionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -89,5 +86,19 @@ public class InscriptionController {
             @PathVariable Long etudiantId) {
         inscriptionService.checkMontantComplet(instFormationId, etudiantId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @GetMapping("/date-range")
+    public ResponseEntity<List<InscriptionEtudiantDto>> getInscriptionsByDateRange(
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+        List<InscriptionEtudiantDto> responseDtos = inscriptionService.findByDateRange(startDate, endDate);
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+
+    @GetMapping("/statut")
+    public ResponseEntity<List<InscriptionEtudiantDto>> getInscriptionsByStatut(@RequestParam String statut) {
+        List<InscriptionEtudiantDto> responseDtos = inscriptionService.findByStatut(statut);
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
 }

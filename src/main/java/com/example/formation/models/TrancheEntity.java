@@ -31,7 +31,7 @@ public class TrancheEntity {
     private String date;
 
     @Column
-    private String statut;
+    private String statut="actif";
 
     @Column
     private String date_creation;

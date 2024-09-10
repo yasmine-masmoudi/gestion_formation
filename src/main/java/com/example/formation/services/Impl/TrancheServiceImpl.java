@@ -10,7 +10,11 @@ import com.example.formation.models.TrancheEntity;
 import com.example.formation.models.InscriptionEntity;
 import com.example.formation.services.fascade.InscriptionService;
 import com.example.formation.services.fascade.TrancheService;
+import com.example.formation.specifications.TrancheSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -48,14 +52,7 @@ public class TrancheServiceImpl implements TrancheService {
         TrancheEntity trancheEntity = trancheDao.findById(trancheId)
                 .orElseThrow(() -> new EntityNotFoundException("Tranche non trouvée avec l'id " + trancheId));
 
-        trancheMapper.toEntity(trancheRequestDto); // Utilise MapStruct pour mapper les champs
-        trancheEntity.setValeur(trancheRequestDto.getValeur());
-        trancheEntity.setType(trancheRequestDto.getType());
-        trancheEntity.setDate(trancheRequestDto.getDate());
-        trancheEntity.setStatut(trancheRequestDto.getStatut());
-        trancheEntity.setDate_creation(trancheRequestDto.getDateCreation());
-        trancheEntity.setDate_modification(trancheRequestDto.getDateModification());
-        trancheEntity.setDate_archivage(trancheRequestDto.getDateArchivage());
+        trancheMapper.updateEntityFromDto(trancheRequestDto, trancheEntity);
 
         TrancheEntity updated = trancheDao.save(trancheEntity);
 
@@ -77,12 +74,26 @@ public class TrancheServiceImpl implements TrancheService {
     }
 
     @Override
-    public List<TrancheResponseDto> findAll() {
-        return trancheDao.findAll().stream()
+    public List<TrancheResponseDto> findAll(Pageable pageable, String statut, Double valeur, String type) {
+        Specification<TrancheEntity> specification = Specification.where(null);
+
+        if (statut != null && !statut.isEmpty()) {
+            specification = specification.and(TrancheSpecification.hasStatut(statut));
+        }
+
+        if (valeur != null) {
+            specification = specification.and(TrancheSpecification.hasValeur(valeur));
+        }
+
+        if (type != null && !type.isEmpty()) {
+            specification = specification.and(TrancheSpecification.hasType(type));
+        }
+
+        Page<TrancheEntity> tranchePage = trancheDao.findAll(specification, pageable);
+        return tranchePage.stream()
                 .map(trancheMapper::toDto)
                 .collect(Collectors.toList());
     }
-
 
     @Override
     public TrancheResponseDto archiver(Long trancheId) {
@@ -99,6 +110,4 @@ public class TrancheServiceImpl implements TrancheService {
                 .map(trancheMapper::toDto)
                 .collect(Collectors.toList());
     }
-
-
 }
