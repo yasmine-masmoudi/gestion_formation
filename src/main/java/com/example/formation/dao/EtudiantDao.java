@@ -12,6 +12,7 @@ import java.util.List;
 @Repository
 public interface EtudiantDao extends JpaRepository<EtudiantEntity,Long>, JpaSpecificationExecutor<EtudiantEntity> {
 
+    List<EtudiantEntity> findByNumTel(String numTel);
     Page<EtudiantEntity> findByStatut(String statut, Pageable pageable);
 //    Page<EtudiantEntity> findByDateCreationAfter(String date_creation, Pageable pageable);
     Page<EtudiantEntity> findByNomContainingOrPrenomContaining(String nom, String prenom, Pageable pageable);
