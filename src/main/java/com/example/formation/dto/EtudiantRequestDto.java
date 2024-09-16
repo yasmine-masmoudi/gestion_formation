@@ -1,7 +1,7 @@
 package com.example.formation.dto;
 
-import com.example.formation.models.InscriptionKey;
-import com.example.formation.models.PresenceEtudiantKey;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,10 +14,20 @@ import java.util.List;
 public class EtudiantRequestDto {
 
     private Long id;
+
+    @NotBlank(message = "Le nom est requis et ne doit pas être vide.")
     private String nom;
+
+    @NotBlank(message = "Le prénom est requis et ne doit pas être vide.")
     private String prenom;
+
+    @NotBlank(message = "Le numéro de téléphone est requis et ne doit pas être vide.")
     private String numTel;
+
+    @Email(message = "Le format de l'email est invalide.")
+    @NotBlank(message = "L'email est requis et ne doit pas être vide.")
     private String email;
+
     private String statut;
     private String date_creation;
     private String date_modification;

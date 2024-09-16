@@ -3,6 +3,8 @@ package com.example.formation.services.fascade;
 import com.example.formation.dto.*;
 import com.example.formation.models.InscriptionEntity;
 import com.example.formation.models.InscriptionKey;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Collection;
 import java.util.List;
@@ -16,7 +18,7 @@ public interface InscriptionService {
 
     void archiverInscription(Long instFormationId, Long etudiantId);
 
-    List<InscriptionEtudiantDto> findAll();
+    Page<InscriptionEtudiantDto> findAll(Pageable pageable);
 
     InscriptionEtudiantDto findById(Long instFormationId, Long etudiantId);
 
@@ -36,5 +38,7 @@ public interface InscriptionService {
     List<InscriptionEtudiantDto> findByStatut(String statut);
 
     List<InscriptionEtudiantDto> findByDateRange(String startDate, String endDate);
+
+    Page<InscriptionEtudiantDto> findByFilters(String statut, String startDate, String endDate, int page, int size);
 
 }

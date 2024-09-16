@@ -6,9 +6,16 @@ import com.example.formation.dao.InstanceFormationDao;
 import com.example.formation.dto.*;
 import com.example.formation.exceptions.EntityNotFoundException;
 import com.example.formation.mappers.InscriptionMapper;
+import com.example.formation.mappers.InscriptionInstanceMapper;
+import com.example.formation.mappers.InscriptionEtudiantMapper;
 import com.example.formation.models.*;
 import com.example.formation.services.fascade.InscriptionService;
+import com.example.formation.specifications.InscriptionSpecifications;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -24,13 +31,23 @@ public class InscriptionServiceImpl implements InscriptionService {
     private final EtudiantDao etudiantDao;
     private final InstanceFormationDao formationDao;
     private final InscriptionMapper inscriptionMapper;
+    private final InscriptionInstanceMapper inscriptionInstanceMapper;
+    private final InscriptionEtudiantMapper inscriptionEtudiantMapper;
 
     @Autowired
-    public InscriptionServiceImpl(InscriptionDao inscriptionDao, EtudiantDao etudiantDao, InstanceFormationDao formationDao, InscriptionMapper inscriptionMapper) {
+    public InscriptionServiceImpl(
+            InscriptionDao inscriptionDao,
+            EtudiantDao etudiantDao,
+            InstanceFormationDao formationDao,
+            InscriptionMapper inscriptionMapper,
+            InscriptionInstanceMapper inscriptionInstanceMapper,
+            InscriptionEtudiantMapper inscriptionEtudiantMapper) {
         this.inscriptionDao = inscriptionDao;
         this.etudiantDao = etudiantDao;
         this.formationDao = formationDao;
         this.inscriptionMapper = inscriptionMapper;
+        this.inscriptionInstanceMapper = inscriptionInstanceMapper;
+        this.inscriptionEtudiantMapper = inscriptionEtudiantMapper;
     }
 
     @Override
@@ -41,13 +58,11 @@ public class InscriptionServiceImpl implements InscriptionService {
                 .orElseThrow(() -> new EntityNotFoundException("Formation non trouvée avec l'id " + inscriptionRequestDto.getInstFormationId()));
 
         InscriptionEntity inscriptionEntity = inscriptionMapper.toEntity(inscriptionRequestDto);
-
         inscriptionEntity.setEtudiant(etudiant);
         inscriptionEntity.setInstanceFormation(formation);
 
         InscriptionEntity saved = inscriptionDao.save(inscriptionEntity);
-
-        return inscriptionMapper.toInstanceDto(saved);
+        return inscriptionInstanceMapper.toDto(saved);
     }
 
     @Override
@@ -56,16 +71,10 @@ public class InscriptionServiceImpl implements InscriptionService {
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
 
-        // Mettre à jour l'entité avec les nouvelles valeurs du DTO
         inscriptionMapper.updateEntityFromDto(inscriptionRequestDto, inscriptionEntity);
-
-        // Sauvegarder l'entité mise à jour dans la base de données
         InscriptionEntity updated = inscriptionDao.save(inscriptionEntity);
-
-        // Convertir l'entité mise à jour en DTO pour la réponse
-        return inscriptionMapper.toInstanceDto(updated);
+        return inscriptionInstanceMapper.toDto(updated);
     }
-
 
     @Override
     public void archiverInscription(Long instFormationId, Long etudiantId) {
@@ -77,20 +86,15 @@ public class InscriptionServiceImpl implements InscriptionService {
         inscriptionDao.save(inscriptionEntity);
     }
 
-
     @Override
-    public List<InscriptionEtudiantDto> findAll() {
-        return inscriptionDao.findAll().stream()
-                .map(inscription -> {
-                    InscriptionEtudiantDto dto = inscriptionMapper.toEtudiantDto(inscription);
-                    dto.setNomFormation(inscription.getInstanceFormation().getFormation().getTitre());
-                    dto.setDebutFormation(inscription.getInstanceFormation().getDebut());
-                    dto.setFinFormation(inscription.getInstanceFormation().getFin());
-                    dto.setMontantComplet(inscription.isMontantComplet());
-                    dto.setSomTranches(inscription.getSom_tranches());
-                    return dto;
-                })
-                .collect(Collectors.toList());
+    public Page<InscriptionEtudiantDto> findAll(Pageable pageable) {
+        Page<InscriptionEntity> inscriptionsPage = inscriptionDao.findAll(pageable);
+        return inscriptionsPage.map(inscriptionEntity -> {
+            InscriptionEtudiantDto dto = inscriptionEtudiantMapper.toDto(inscriptionEntity);
+            dto.setMontantComplet(inscriptionEntity.isMontantComplet());
+            dto.setSomTranches(inscriptionEntity.getSom_tranches());
+            return dto;
+        });
     }
 
     @Override
@@ -99,7 +103,7 @@ public class InscriptionServiceImpl implements InscriptionService {
         InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
 
-        return inscriptionMapper.toEtudiantDto(inscriptionEntity);
+        return inscriptionEtudiantMapper.toDto(inscriptionEntity);
     }
 
     @Override
@@ -148,20 +152,14 @@ public class InscriptionServiceImpl implements InscriptionService {
     @Override
     public List<InscriptionEtudiantDto> afficherListeInscriArchivees() {
         return inscriptionDao.findByStatut("archivé").stream()
-                .map(inscription -> {
-                    InscriptionEtudiantDto dto = inscriptionMapper.toEtudiantDto(inscription);
-                    dto.setNomFormation(inscription.getInstanceFormation().getFormation().getTitre());
-                    dto.setNomFormation(inscription.getInstanceFormation().getFormation().getTitre());
-                    dto.setDebutFormation(inscription.getInstanceFormation().getDebut());
-                    return dto;
-                })
+                .map(inscriptionEtudiantMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<InscriptionEtudiantDto> findByEtudiant(Long etudiantId) {
         return inscriptionDao.findByEtudiantId(etudiantId).stream()
-                .map(inscriptionMapper::toEtudiantDto)
+                .map(inscriptionEtudiantMapper::toDto)
                 .collect(Collectors.toList());
     }
 
@@ -180,17 +178,31 @@ public class InscriptionServiceImpl implements InscriptionService {
                     LocalDate dateInscription = LocalDate.parse(inscription.getDate_creation(), DateTimeFormatter.ISO_LOCAL_DATE);
                     return (dateInscription.isAfter(start) || dateInscription.isEqual(start)) && (dateInscription.isBefore(end) || dateInscription.isEqual(end));
                 })
-                .map(inscriptionMapper::toEtudiantDto)
+                .map(inscriptionEtudiantMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<InscriptionEtudiantDto> findByStatut(String statut) {
         return inscriptionDao.findByStatut(statut).stream()
-                .map(inscriptionMapper::toEtudiantDto)
+                .map(inscriptionEtudiantMapper::toDto)
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public Page<InscriptionEtudiantDto> findByFilters(String statut, String startDate, String endDate, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Specification<InscriptionEntity> spec = Specification.where(null);
 
+        if (statut != null) {
+            spec = spec.and(InscriptionSpecifications.hasStatut(statut));
+        }
 
+        if (startDate != null && endDate != null) {
+            spec = spec.and(InscriptionSpecifications.dateCreationBetween(startDate, endDate));
+        }
+
+        Page<InscriptionEntity> inscriptionsPage = inscriptionDao.findAll(spec, pageable);
+        return inscriptionsPage.map(inscriptionEtudiantMapper::toDto);
+    }
 }

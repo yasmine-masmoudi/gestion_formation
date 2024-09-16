@@ -8,12 +8,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
 @RequestMapping("/tranches")
+@Validated
 public class TrancheController {
 
     private final TrancheService trancheService;
@@ -24,14 +27,14 @@ public class TrancheController {
     }
 
     @PostMapping
-    public ResponseEntity<TrancheResponseDto> createTranche(@RequestBody TrancheRequestDto trancheRequestDto) {
+    public ResponseEntity<TrancheResponseDto> createTranche(@Valid @RequestBody TrancheRequestDto trancheRequestDto) {
         TrancheResponseDto responseDto = trancheService.save(trancheRequestDto);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
 
     @PutMapping("/{trancheId}")
     public ResponseEntity<TrancheResponseDto> updateTranche(
-             @RequestBody TrancheRequestDto trancheRequestDto,
+            @Valid @RequestBody TrancheRequestDto trancheRequestDto,
             @PathVariable Long trancheId) {
         TrancheResponseDto responseDto = trancheService.update(trancheRequestDto, trancheId);
         return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -55,22 +58,20 @@ public class TrancheController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String statut,
             @RequestParam(required = false) Double valeur,
-            @RequestParam(required = false) String type) {
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String dateCreation) { // Exemple de nouveau filtre
 
         Pageable pageable = PageRequest.of(page, size);
         List<TrancheResponseDto> responseDtos = trancheService.findAll(pageable, statut, valeur, type);
         return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
 
-
-    // Nouvelle méthode pour archiver une tranche
     @PutMapping("/archiver/{trancheId}")
     public ResponseEntity<TrancheResponseDto> archiverTranche(@PathVariable Long trancheId) {
         TrancheResponseDto responseDto = trancheService.archiver(trancheId);
         return new ResponseEntity<>(responseDto, HttpStatus.OK);
     }
 
-    // Nouvelle méthode pour obtenir toutes les tranches archivées
     @GetMapping("/archived")
     public ResponseEntity<List<TrancheResponseDto>> getArchivedTranches() {
         List<TrancheResponseDto> responseDtos = trancheService.findArchived();

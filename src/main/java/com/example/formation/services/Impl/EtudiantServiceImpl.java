@@ -1,12 +1,8 @@
 package com.example.formation.services.Impl;
 
 import com.example.formation.dao.EtudiantDao;
-import com.example.formation.dao.InscriptionDao;
-import com.example.formation.dao.PresenceEtudiantDao;
 import com.example.formation.dto.*;
 import com.example.formation.mappers.EtudiantMapper;
-import com.example.formation.mappers.InscriptionMapper;
-import com.example.formation.mappers.PresenceEtudiantMapper;
 import com.example.formation.models.EtudiantEntity;
 import com.example.formation.services.fascade.EtudiantService;
 import com.example.formation.services.fascade.InscriptionService;
@@ -22,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class EtudiantServiceImpl implements EtudiantService {
@@ -81,6 +78,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantMapper.toDto(updated);
     }
 
+    @Override
     public Page<EtudiantResponseDto> findAll(int page, int size, String nom, String prenom, String statut, String sortBy) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
 
@@ -101,14 +99,11 @@ public class EtudiantServiceImpl implements EtudiantService {
 
     }
 
-
-
     @Override
     public List
             <InscriptionEtudiantDto> getInscriptions(Long id) {
         return inscriptionService.findByEtudiant(id);
     }
-
 
     @Override
     public List<PresenceParEtudiantDto> getPresencesEtudiant(Long id) {
@@ -120,6 +115,35 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Etudiant non trouvé avec l'id " + id));
     }
+
+    @Override
+    public Page<EtudiantResponseDto> findByStatut(String statut, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Specification<EtudiantEntity> spec = EtudiantSpecification.hasStatut(statut);
+
+        Page<EtudiantEntity> etudiantsPage = etudiantDao.findAll(spec, pageable);
+        return etudiantsPage.map(etudiantMapper::toDto);
+    }
+
+    @Override
+    public Page<EtudiantResponseDto> searchByNomOrPrenom(String query, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Specification<EtudiantEntity> spec = Specification.where(EtudiantSpecification.hasNom(query))
+                .or(EtudiantSpecification.hasPrenom(query));
+
+        Page<EtudiantEntity> etudiantsPage = etudiantDao.findAll(spec, pageable);
+        return etudiantsPage.map(etudiantMapper::toDto);
+    }
+
+    @Override
+    public List<EtudiantResponseDto> findByNumTel(String numTel) {
+        List<EtudiantEntity> etudiants = etudiantDao.findByNumTel(numTel); // Correct type from DAO: EtudiantEntity
+        return etudiants.stream()
+                .map(etudiantMapper::toDto) // Mapping Entity to DTO
+                .collect(Collectors.toList()); // Collecting the result as List<EtudiantResponseDto>
+    }
+
+
 
 }
 
