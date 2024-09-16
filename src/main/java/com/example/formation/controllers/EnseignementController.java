@@ -1,7 +1,9 @@
 package com.example.formation.controllers;
 
+import com.example.formation.dto.EnseignementFormateurDto;
+import com.example.formation.dto.EnseignementInstanceDto;
 import com.example.formation.dto.EnseignementRequestDto;
-import com.example.formation.dto.EnseignementResponseDto;
+import com.example.formation.models.EnseignementKey;
 import com.example.formation.services.fascade.EnseignementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,59 +13,102 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/enseignements")
+@RequestMapping("/api/enseignements")
 public class EnseignementController {
 
     @Autowired
     private EnseignementService enseignementService;
 
-    // Ajouter un enseignement
-    @PostMapping("/add")
-    public ResponseEntity<EnseignementResponseDto> createEnseignement(@RequestBody EnseignementRequestDto dto) {
-        EnseignementResponseDto createdEnseignement = enseignementService.createEnseignement(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdEnseignement);
+    // Créer un enseignement
+    @PostMapping
+    public ResponseEntity<EnseignementInstanceDto> createEnseignement(@RequestBody EnseignementRequestDto enseignementRequestDto) {
+        EnseignementInstanceDto newEnseignement = enseignementService.createEnseignement(enseignementRequestDto);
+        return new ResponseEntity<>(newEnseignement, HttpStatus.CREATED);
     }
 
-    // Modifier un enseignement
-    @PutMapping("/update/{id}")
-    public ResponseEntity<EnseignementResponseDto> updateEnseignement(@PathVariable Long id, @RequestBody EnseignementRequestDto dto) {
-        EnseignementResponseDto updatedEnseignement = enseignementService.updateEnseignement(id, dto);
-        return ResponseEntity.ok(updatedEnseignement);
+    // Mettre à jour un enseignement
+    @PutMapping("/{instanceFormationId}/{formateurId}/{matiereId}")
+    public ResponseEntity<EnseignementInstanceDto> updateEnseignement(
+            @PathVariable Long instanceFormationId,
+            @PathVariable Long formateurId,
+            @PathVariable Long matiereId,
+            @RequestBody EnseignementRequestDto enseignementRequestDto) {
+
+        EnseignementKey enseignementKey = new EnseignementKey();
+        enseignementKey.setInst_formation_id(instanceFormationId);
+        enseignementKey.setFormateur_id(formateurId);
+        enseignementKey.setMatiere_id(matiereId);
+
+        EnseignementInstanceDto updatedEnseignement = enseignementService.updateEnseignement(enseignementKey, enseignementRequestDto);
+        return new ResponseEntity<>(updatedEnseignement, HttpStatus.OK);
     }
 
     // Archiver un enseignement
-    @PatchMapping("/archive/{id}")
-    public ResponseEntity<EnseignementResponseDto> archiveEnseignement(@PathVariable Long id) {
-        EnseignementResponseDto archivedEnseignement = enseignementService.archiveEnseignement(id);
-        return ResponseEntity.ok(archivedEnseignement);
+    @PatchMapping("/archive/{instanceFormationId}/{formateurId}/{matiereId}")
+    public ResponseEntity<Void> archiveEnseignement(
+            @PathVariable Long instanceFormationId,
+            @PathVariable Long formateurId,
+            @PathVariable Long matiereId) {
+
+        EnseignementKey enseignementKey = new EnseignementKey();
+        enseignementKey.setInst_formation_id(instanceFormationId);
+        enseignementKey.setFormateur_id(formateurId);
+        enseignementKey.setMatiere_id(matiereId);
+
+        enseignementService.archiveEnseignement(enseignementKey);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
-    // Récupérer un enseignement par ID
-    @GetMapping("/{id}")
-    public ResponseEntity<EnseignementResponseDto> getEnseignementById(@PathVariable Long id) {
-        EnseignementResponseDto enseignement = enseignementService.getEnseignementById(id);
-        return ResponseEntity.ok(enseignement);
+    // Supprimer un enseignement
+    @DeleteMapping("/{instanceFormationId}/{formateurId}/{matiereId}")
+    public ResponseEntity<Void> deleteEnseignement(
+            @PathVariable Long instanceFormationId,
+            @PathVariable Long formateurId,
+            @PathVariable Long matiereId) {
+
+        EnseignementKey enseignementKey = new EnseignementKey();
+        enseignementKey.setInst_formation_id(instanceFormationId);
+        enseignementKey.setFormateur_id(formateurId);
+        enseignementKey.setMatiere_id(matiereId);
+
+        enseignementService.deleteEnseignement(enseignementKey);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     // Récupérer tous les enseignements
-    @GetMapping("/all")
-    public ResponseEntity<List<EnseignementResponseDto>> getAllEnseignements() {
-        List<EnseignementResponseDto> enseignements = enseignementService.getAllEnseignements();
-        return ResponseEntity.ok(enseignements);
+    @GetMapping
+    public ResponseEntity<List<EnseignementFormateurDto>> findAllEnseignements() {
+        List<EnseignementFormateurDto> enseignements = enseignementService.findAllEnseignement();
+        return new ResponseEntity<>(enseignements, HttpStatus.OK);
+    }
+
+    // Récupérer un enseignement par ID (composé)
+    @GetMapping("/{instanceFormationId}/{formateurId}/{matiereId}")
+    public ResponseEntity<EnseignementFormateurDto> findEnseignementById(
+            @PathVariable Long instanceFormationId,
+            @PathVariable Long formateurId,
+            @PathVariable Long matiereId) {
+
+        EnseignementKey enseignementKey = new EnseignementKey();
+        enseignementKey.setInst_formation_id(instanceFormationId);
+        enseignementKey.setFormateur_id(formateurId);
+        enseignementKey.setMatiere_id(matiereId);
+
+        EnseignementFormateurDto enseignement = enseignementService.findById(enseignementKey);
+        return new ResponseEntity<>(enseignement, HttpStatus.OK);
     }
 
     // Récupérer les enseignements archivés
     @GetMapping("/archived")
-    public ResponseEntity<List<EnseignementResponseDto>> getArchivedEnseignements() {
-        List<EnseignementResponseDto> archivedEnseignements = enseignementService.getArchivedEnseignements();
-        return ResponseEntity.ok(archivedEnseignements);
+    public ResponseEntity<List<EnseignementFormateurDto>> getArchivedEnseignements() {
+        List<EnseignementFormateurDto> archivedEnseignements = enseignementService.getArchivedEnseignements();
+        return new ResponseEntity<>(archivedEnseignements, HttpStatus.OK);
     }
 
-    // Supprimer un enseignement
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteEnseignement(@PathVariable Long id) {
-        enseignementService.deleteEnseignement(id);
-        return ResponseEntity.noContent().build();
+    // Récupérer les enseignements par formateur
+    @GetMapping("/formateur/{formateurId}")
+    public ResponseEntity<List<EnseignementFormateurDto>> findByFormateurId(@PathVariable Long formateurId) {
+        List<EnseignementFormateurDto> enseignements = enseignementService.findByIdFormateur(formateurId);
+        return new ResponseEntity<>(enseignements, HttpStatus.OK);
     }
 }
-
