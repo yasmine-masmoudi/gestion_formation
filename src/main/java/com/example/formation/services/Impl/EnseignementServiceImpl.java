@@ -4,126 +4,175 @@ import com.example.formation.dao.EnseignementDao;
 import com.example.formation.dao.FormateurDao;
 import com.example.formation.dao.InstanceFormationDao;
 import com.example.formation.dao.MatiereDao;
+import com.example.formation.dto.EnseignementFormateurDto;
+import com.example.formation.dto.EnseignementInstanceDto;
 import com.example.formation.dto.EnseignementRequestDto;
-import com.example.formation.dto.EnseignementResponseDto;
-import com.example.formation.mappers.EnseignementMapper;
-import com.example.formation.models.EnseignementEntity;
-import com.example.formation.models.FormateurEntity;
-import com.example.formation.models.InstanceFormationEntity;
-import com.example.formation.models.MatiereEntity;
+import com.example.formation.mappers.EnseignementFormateurMapper;
+import com.example.formation.mappers.EnseignementInstanceMapper;
+import com.example.formation.models.*;
 import com.example.formation.services.fascade.EnseignementService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class EnseignementServiceImpl implements EnseignementService {
-
+public class EnseignementServiceImpl implements EnseignementService{
+    private final FormateurDao formateurDao;
+    private final InstanceFormationDao instanceFormationDao;
+    private final MatiereDao matiereDao;
+    private final EnseignementDao enseignementDao;
+    private final EnseignementInstanceMapper enseignementInstanceMapper;
+    private final EnseignementFormateurMapper enseignementFormateurMapper;
     @Autowired
-    private EnseignementDao enseignementDao;
-
-    @Autowired
-    private FormateurDao formateurDao;
-
-    @Autowired
-    private InstanceFormationDao instanceFormationDao;
-
-    @Autowired
-    private MatiereDao matiereDao;
-
-    private final EnseignementMapper enseignementMapper = EnseignementMapper.INSTANCE;
-
-    @Override
-    public EnseignementResponseDto createEnseignement(EnseignementRequestDto dto) {
-        // Fetch entities
-        FormateurEntity formateur = formateurDao.findById(dto.getFormateurId())
-                .orElseThrow(() -> new EntityNotFoundException("Formateur not found with id " + dto.getFormateurId()));
-
-        InstanceFormationEntity instanceFormation = instanceFormationDao.findById(dto.getInstanceFormationId())
-                .orElseThrow(() -> new EntityNotFoundException("InstanceFormation not found with id " + dto.getInstanceFormationId()));
-
-        MatiereEntity matiere = matiereDao.findById(dto.getMatiereId())
-                .orElseThrow(() -> new EntityNotFoundException("Matiere not found with id " + dto.getMatiereId()));
-
-        // Create and save EnseignementEntity
-        EnseignementEntity enseignementEntity = enseignementMapper.toEnseignementEntity(dto);
-        enseignementEntity.setInstanceFormation(instanceFormation);
-        enseignementEntity.setFormateur(formateur);
-        enseignementEntity.setMatiere(matiere);
-
-        EnseignementEntity savedEntity = enseignementDao.save(enseignementEntity);
-        return enseignementMapper.toEnseignementResponseDto(savedEntity);
+    public EnseignementServiceImpl(FormateurDao formateurDao, InstanceFormationDao instanceFormationDao,
+                                   MatiereDao matiereDao, EnseignementDao enseignementDao,
+                                   EnseignementInstanceMapper enseignementInstanceMapper, EnseignementFormateurMapper enseignementFormateurMapper) {
+        this.formateurDao = formateurDao;
+        this.instanceFormationDao = instanceFormationDao;
+        this.matiereDao = matiereDao;
+        this.enseignementDao = enseignementDao;
+        this.enseignementInstanceMapper = enseignementInstanceMapper;
+        this.enseignementFormateurMapper = enseignementFormateurMapper;
     }
 
     @Override
-    public EnseignementResponseDto updateEnseignement(Long id, EnseignementRequestDto dto) {
-        EnseignementEntity enseignementEntity = enseignementDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Enseignement not found with id " + id));
+    public EnseignementInstanceDto createEnseignement(EnseignementRequestDto enseignementRequestDto) {
+        // Vérifier que l'instance de formation existe
+        InstanceFormationEntity instanceFormation = instanceFormationDao.findById(enseignementRequestDto.getInstanceFormationId())
+                .orElseThrow(() -> new RuntimeException("Instance de formation non trouvée"));
 
-        // Fetch entities for updates
-        FormateurEntity formateur = formateurDao.findById(dto.getFormateurId())
-                .orElseThrow(() -> new EntityNotFoundException("Formateur not found with id " + dto.getFormateurId()));
+        // Vérifier que le formateur existe
+        FormateurEntity formateur = formateurDao.findById(enseignementRequestDto.getFormateurId())
+                .orElseThrow(() -> new RuntimeException("Formateur non trouvé"));
 
-        InstanceFormationEntity instanceFormation = instanceFormationDao.findById(dto.getInstanceFormationId())
-                .orElseThrow(() -> new EntityNotFoundException("InstanceFormation not found with id " + dto.getInstanceFormationId()));
+        // Vérifier que la matière existe
+        MatiereEntity matiere = matiereDao.findById(enseignementRequestDto.getMatiereId())
+                .orElseThrow(() -> new RuntimeException("Matière non trouvée"));
 
-        MatiereEntity matiere = matiereDao.findById(dto.getMatiereId())
-                .orElseThrow(() -> new EntityNotFoundException("Matiere not found with id " + dto.getMatiereId()));
-
-        // Update and save EnseignementEntity
-        enseignementMapper.updateEnseignementEntityFromDto(dto, enseignementEntity);
+        // Créer une nouvelle entité Enseignement
+        EnseignementEntity enseignementEntity = new EnseignementEntity();
         enseignementEntity.setInstanceFormation(instanceFormation);
         enseignementEntity.setFormateur(formateur);
         enseignementEntity.setMatiere(matiere);
+        enseignementEntity.setNbre_heures(enseignementRequestDto.getNbreHeures());
+        enseignementEntity.setPrix_heures(enseignementRequestDto.getPrixHeures());
 
+        // Sauvegarder l'entité dans la base de données
+        EnseignementEntity savedEnseignement = enseignementDao.save(enseignementEntity);
+
+        // Convertir l'entité sauvegardée en DTO
+        return enseignementInstanceMapper.toDto(savedEnseignement);
+    }
+
+    @Override
+    public EnseignementInstanceDto updateEnseignement(EnseignementKey enseignementId, EnseignementRequestDto enseignementRequestDto) {
+        // Rechercher l'entité EnseignementEntity par ID
+        EnseignementEntity enseignementEntity = enseignementDao.findById(enseignementId)
+                .orElseThrow(() -> new EntityNotFoundException("Enseignement avec ID " + enseignementId + " n'existe pas"));
+
+        // Mettre à jour l'entité avec les nouvelles valeurs du DTO
+        // Créer un DTO temporaire avec les nouvelles valeurs
+        EnseignementFormateurDto dto = new EnseignementFormateurDto();
+        dto.setInstanceformationId(enseignementRequestDto.getInstanceFormationId());
+        dto.setFormateurId(enseignementRequestDto.getFormateurId());
+        dto.setMatiereId(enseignementRequestDto.getMatiereId());
+        dto.setNbreHeures(enseignementRequestDto.getNbreHeures());
+        dto.setPrixHeures(enseignementRequestDto.getPrixHeures());
+
+        // Mettre à jour l'entité avec les valeurs du DTO
+        enseignementFormateurMapper.updateEntityFromDto(dto, enseignementEntity);
+
+        // Mettre à jour la date de modification
+        enseignementEntity.setDate_modification(LocalDate.now().toString());
+
+        // Sauvegarder l'entité mise à jour dans la base de données
         EnseignementEntity updatedEntity = enseignementDao.save(enseignementEntity);
-        return enseignementMapper.toEnseignementResponseDto(updatedEntity);
+
+        // Convertir l'entité mise à jour en DTO pour la réponse
+        return enseignementInstanceMapper.toDto(updatedEntity);
     }
 
     @Override
-    public EnseignementResponseDto archiveEnseignement(Long id) {
-        Optional<EnseignementEntity> enseignementOpt = enseignementDao.findById(id);
-        if (enseignementOpt.isPresent()) {
-            EnseignementEntity enseignement = enseignementOpt.get();
-            enseignement.setStatut("archivé");
-            EnseignementEntity updatedEnseignement = enseignementDao.save(enseignement);
-            return enseignementMapper.toEnseignementResponseDto(updatedEnseignement);
-        } else {
-            throw new EntityNotFoundException("Enseignement not found with id " + id);
+    public void archiveEnseignement(EnseignementKey enseignementId) {
+        // Rechercher l'enseignement par clé composée (EnseignementKey)
+        EnseignementEntity enseignementEntity = enseignementDao.findById(enseignementId)
+                .orElseThrow(() -> new EntityNotFoundException("Enseignement avec ID " + enseignementId + " n'existe pas"));
+
+        // Modifier le statut de l'enseignement à "archivé"
+        enseignementEntity.setStatut("archivé");
+
+        // Sauvegarder les modifications dans la base de données
+        enseignementDao.save(enseignementEntity);
+
+    }
+
+    @Override
+    public void deleteEnseignement(EnseignementKey enseignementId) {
+        if (!enseignementDao.existsById(enseignementId)) {
+            throw new EntityNotFoundException("Enseignement not found with id " + enseignementId);
         }
+        enseignementDao.deleteById(enseignementId);
 
     }
 
     @Override
-    public EnseignementResponseDto getEnseignementById(Long id) {
-        EnseignementEntity enseignementEntity = enseignementDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Enseignement not found with id " + id));
-        return enseignementMapper.toEnseignementResponseDto(enseignementEntity);
+    public List<EnseignementFormateurDto> findAllEnseignement() {
+        // Récupérer tous les enseignements
+        List<EnseignementEntity> enseignements = enseignementDao.findAll();
+
+        // Mapper chaque entité EnseignementEntity vers un DTO EnseignementFormateurDto
+        return enseignements.stream()
+                .map(enseignement -> {
+                    EnseignementFormateurDto dto = new EnseignementFormateurDto();
+
+                    // Remplir les champs du DTO à partir de l'entité
+                    dto.setFormateurId(enseignement.getFormateur().getId());
+                    dto.setInstanceformationId(enseignement.getInstanceFormation().getId());
+                    dto.setMatiereId(enseignement.getMatiere().getId());
+                    dto.setNbreHeures(enseignement.getNbre_heures());
+                    dto.setPrixHeures(enseignement.getPrix_heures());
+
+                    // Ajout des informations supplémentaires
+                    dto.setMatiereNom(enseignement.getMatiere().getNom());
+                    dto.setNomFormation(enseignement.getInstanceFormation().getFormation().getTitre());
+                    dto.setDebutInstance(enseignement.getInstanceFormation().getDebut());
+                    dto.setFinInstance(enseignement.getInstanceFormation().getFin());
+
+                    return dto;
+                })
+                .collect(Collectors.toList()); // Convertir le stream en liste
     }
 
     @Override
-    public List<EnseignementResponseDto> getAllEnseignements() {
-        return enseignementDao.findAll().stream()
-                .map(enseignementMapper::toEnseignementResponseDto)
+    public List<EnseignementFormateurDto> getArchivedEnseignements() {    // Récupérer la liste des enseignements dont le statut est "archivé"
+        List<EnseignementEntity> archivedEnseignements = enseignementDao.findByStatut("archivé");
+
+        // Mapper les entités récupérées en DTOs
+        return archivedEnseignements.stream()
+                .map(enseignementFormateurMapper::toDto) // Utiliser le mapper pour convertir l'entité en DTO
+                .collect(Collectors.toList()); // Collecter les DTOs dans une liste
+    }
+
+    @Override
+    public EnseignementFormateurDto findById(EnseignementKey enseignementKey) {
+        // Rechercher l'enseignement par clé composée (EnseignementKey)
+        EnseignementEntity enseignementEntity = enseignementDao.findById(enseignementKey)
+                .orElseThrow(() -> new EntityNotFoundException("Enseignement avec ID " + enseignementKey + " n'existe pas"));
+
+        // Convertir l'entité trouvée en DTO
+        return enseignementFormateurMapper.toDto(enseignementEntity);}
+    @Override
+    public List<EnseignementFormateurDto> findByIdFormateur(Long formateurId) {
+        // Rechercher les enseignements par formateurId
+        List<EnseignementEntity> enseignements = enseignementDao.findByFormateurId(formateurId);
+
+        // Convertir les entités trouvées en DTOs
+        return enseignements.stream()
+                .map(enseignementFormateurMapper::toDto)
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<EnseignementResponseDto> getArchivedEnseignements() {
-        List<EnseignementEntity> archivedFormateurs = enseignementDao.findByStatut("archivé");
-        return archivedFormateurs.stream()
-                .map(enseignementMapper::toEnseignementResponseDto)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public void deleteEnseignement(Long id) {
-        enseignementDao.deleteById(id);
     }
 }
