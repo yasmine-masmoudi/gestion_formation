@@ -1,16 +1,23 @@
 package com.example.formation.services.fascade;
 
+import com.example.formation.dto.EnseignementFormateurDto;
+import com.example.formation.dto.EnseignementInstanceDto;
 import com.example.formation.dto.EnseignementRequestDto;
-import com.example.formation.dto.EnseignementResponseDto;
+import com.example.formation.models.EnseignementKey;
 
 import java.util.List;
 
 public interface EnseignementService {
-    EnseignementResponseDto createEnseignement(EnseignementRequestDto dto);
-    EnseignementResponseDto updateEnseignement(Long id, EnseignementRequestDto dto);
-    EnseignementResponseDto archiveEnseignement(Long id);
-    EnseignementResponseDto getEnseignementById(Long id);
-    List<EnseignementResponseDto> getAllEnseignements();
-    List<EnseignementResponseDto> getArchivedEnseignements();
-    void deleteEnseignement(Long id);
+    EnseignementInstanceDto createEnseignement(EnseignementRequestDto enseignementRequestDto);
+    EnseignementInstanceDto updateEnseignement(EnseignementKey enseignementId, EnseignementRequestDto enseignementRequestDto);
+    void archiveEnseignement(EnseignementKey enseignementId);
+    void deleteEnseignement(EnseignementKey enseignementId);
+    List<EnseignementFormateurDto> findAllEnseignement();
+    List<EnseignementFormateurDto> getArchivedEnseignements();
+    EnseignementFormateurDto findById(EnseignementKey enseignementId);
+    List<EnseignementFormateurDto> findByIdFormateur(Long formateurId);
+
+
+
+
 }
