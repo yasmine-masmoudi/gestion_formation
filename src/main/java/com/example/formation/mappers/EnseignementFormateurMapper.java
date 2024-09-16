@@ -8,6 +8,7 @@ import com.example.formation.models.MatiereEntity;
 import com.example.formation.models.FormationEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Mappings;
 
 @Mapper(componentModel = "spring")
@@ -40,4 +41,12 @@ public interface EnseignementFormateurMapper {
             @Mapping(source = "finInstance", target = "instanceFormation.fin")
     })
     EnseignementEntity toEntity(EnseignementFormateurDto enseignementFormateurDto);
+    @Mappings({
+            @Mapping(source = "instanceformationId", target = "instanceFormation.id"),
+            @Mapping(source = "formateurId", target = "formateur.id"),
+            @Mapping(source = "matiereId", target = "matiere.id"),
+            @Mapping(source = "nbreHeures", target = "nbre_heures"),
+            @Mapping(source = "prixHeures", target = "prix_heures")
+    })
+    void updateEntityFromDto(EnseignementFormateurDto dto, @MappingTarget EnseignementEntity entity);
 }
