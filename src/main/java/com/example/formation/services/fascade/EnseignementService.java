@@ -16,6 +16,11 @@ public interface EnseignementService {
     List<EnseignementFormateurDto> getArchivedEnseignements();
     EnseignementFormateurDto findById(EnseignementKey enseignementId);
     List<EnseignementFormateurDto> findByIdFormateur(Long formateurId);
+    public double calculerMontantComplet(EnseignementKey enseignementId);
+
+
+
+
 
 
 

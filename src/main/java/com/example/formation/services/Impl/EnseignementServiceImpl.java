@@ -175,4 +175,12 @@ public class EnseignementServiceImpl implements EnseignementService{
                 .map(enseignementFormateurMapper::toDto)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public double calculerMontantComplet(EnseignementKey enseignementId) {
+        EnseignementEntity enseignement = enseignementDao.findById(enseignementId)
+                .orElseThrow(() -> new RuntimeException("Enseignement non trouvé"));
+        return enseignement.getPrix_heures() * enseignement.getNbre_heures();
+    }
+
 }

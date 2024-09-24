@@ -19,6 +19,7 @@ public interface CreditMapper {
             @Mapping(source = "montantComplet", target = "montant_complet"),
             @Mapping(source = "type", target = "type"),
             @Mapping(source = "avance", target = "avance"),
+            @Mapping(source = "estPaye", target = "estPaye"),
             @Mapping(source = "enseignementId", target = "enseignement.id") // Map enseignementId to EnseignementKey
     })
     CreditEntity toEntity(CreditRequestDto creditRequestDto);
@@ -29,6 +30,7 @@ public interface CreditMapper {
             @Mapping(source = "type", target = "type"),
             @Mapping(source = "statut", target = "statut"),
             @Mapping(source = "avance", target = "avance"),
+            @Mapping(source = "estPaye", target = "estPaye"),
             @Mapping(source = "date_creation", target = "dateCreation"),
             @Mapping(source = "date_modification", target = "dateModification"),
             @Mapping(source = "date_archivage", target = "dateArchivage"),
@@ -41,6 +43,7 @@ public interface CreditMapper {
             @Mapping(source = "montantComplet", target = "montant_complet"),
             @Mapping(source = "type", target = "type"),
             @Mapping(source = "avance", target = "avance"),
+            @Mapping(source = "estPaye", target = "estPaye"),
             @Mapping(source = "enseignementId", target = "enseignement.id") // Update enseignement ID
     })
     void updateEntityFromDto(CreditRequestDto creditRequestDto, @MappingTarget CreditEntity creditEntity);

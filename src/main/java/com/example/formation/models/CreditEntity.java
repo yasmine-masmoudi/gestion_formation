@@ -32,6 +32,9 @@ public class CreditEntity{
     private double avance;
 
     @Column
+    private Boolean estPaye = false;  // Indicateur de paiement complet
+
+    @Column
     private String date_creation;
 
     @Column

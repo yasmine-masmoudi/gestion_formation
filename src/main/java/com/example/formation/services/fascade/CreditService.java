@@ -2,6 +2,7 @@ package com.example.formation.services.fascade;
 
 import com.example.formation.dto.CreditRequestDto;
 import com.example.formation.dto.CreditResponseDto;
+import com.example.formation.models.EnseignementKey;
 
 import java.util.List;
 
@@ -15,4 +16,6 @@ public interface CreditService {
     List<CreditResponseDto> findAllCredits();
     List<CreditResponseDto> getArchivedCredits();
     CreditResponseDto findCreditById(Long creditId);
+    public void verserAvance(Long creditId, double montant);
+    public boolean estPaye(EnseignementKey enseignementId);
 }

@@ -5,6 +5,11 @@ import com.example.formation.dto.CreditResponseDto;
 import com.example.formation.mappers.CreditMapper;
 import com.example.formation.models.CreditEntity;
 import com.example.formation.dao.CreditDao;
+import com.example.formation.dao.EnseignementDao;
+import com.example.formation.models.EnseignementKey;
+import com.example.formation.services.fascade.EnseignementService;
+import com.example.formation.services.Impl.EnseignementServiceImpl;
+import com.example.formation.models.EnseignementEntity;
 import com.example.formation.services.fascade.CreditService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,9 +23,15 @@ public class CreditServiceImpl implements CreditService {
 
     @Autowired
     private CreditDao creditRepository;
-
+    @Autowired
+    private EnseignementDao enseignementDao;
     @Autowired
     private CreditMapper creditMapper;
+    @Autowired
+    private EnseignementService enseignementService;
+    @Autowired
+    private EnseignementServiceImpl enseigimpl;
+
 
     @Override
     public CreditResponseDto createCredit(CreditRequestDto creditRequestDto) {
@@ -85,5 +96,33 @@ public class CreditServiceImpl implements CreditService {
     public CreditResponseDto findCreditById(Long creditId) {
         CreditEntity creditEntity = creditRepository.findById(creditId).orElseThrow(() -> new RuntimeException("Credit not found"));
         return creditMapper.toDto(creditEntity);
+    }
+
+    @Override
+    public void verserAvance(Long creditId, double montant) {
+        CreditEntity credit = creditRepository.findById(creditId)
+                .orElseThrow(() -> new RuntimeException("Crédit non trouvé"));
+        credit.setAvance(credit.getAvance() + montant);
+
+        // Sauvegarde des modifications
+        creditRepository.save(credit);
+    }
+
+    @Override
+    public boolean estPaye(EnseignementKey enseignementId) {
+        EnseignementEntity enseignement = enseignementDao.findById(enseignementId)
+                .orElseThrow(() -> new RuntimeException("Enseignement non trouvé"));
+
+        double montantComplet = enseignementService.calculerMontantComplet(enseignementId);
+
+        CreditEntity credit = creditRepository.findByEnseignement(enseignement)
+                .orElseThrow(() -> new RuntimeException("Crédit non trouvé"));
+
+        // Vérification si le formateur est totalement payé
+        boolean estPaye = credit.getAvance() >= montantComplet;
+        credit.setEstPaye(estPaye); // Met à jour l'état de paiement
+        creditRepository.save(credit); // Enregistre les modifications
+
+        return estPaye;
     }
 }
