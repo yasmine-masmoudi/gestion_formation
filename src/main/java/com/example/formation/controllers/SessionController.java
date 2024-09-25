@@ -6,12 +6,18 @@ import com.example.formation.services.fascade.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 @RequestMapping("/sessions")
+@Validated // Assure que les validations sont prises en compte
 public class SessionController {
 
     private final SessionService sessionService;
@@ -22,14 +28,14 @@ public class SessionController {
     }
 
     @PostMapping
-    public ResponseEntity<SessionResponseDto> createSession(@RequestBody SessionRequestDto sessionRequestDto) {
+    public ResponseEntity<SessionResponseDto> createSession(@Valid @RequestBody SessionRequestDto sessionRequestDto) {
         SessionResponseDto responseDto = sessionService.save(sessionRequestDto);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<SessionResponseDto> updateSession(
-            @RequestBody SessionRequestDto sessionRequestDto,
+            @Valid @RequestBody SessionRequestDto sessionRequestDto,
             @PathVariable Long id) {
         SessionResponseDto responseDto = sessionService.update(sessionRequestDto, id);
         return new ResponseEntity<>(responseDto, HttpStatus.OK);
@@ -42,8 +48,12 @@ public class SessionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<SessionResponseDto>> getAllSessions() {
-        List<SessionResponseDto> responseDtos = sessionService.findAll();
+    public ResponseEntity<Page<SessionResponseDto>> getAllSessions(
+            @RequestParam(value = "statut", required = false) String statut,
+            @RequestParam(value = "debutAfter", required = false) LocalDate debutAfter,
+            @RequestParam(value = "finBefore", required = false) LocalDate finBefore,
+            Pageable pageable) {
+        Page<SessionResponseDto> responseDtos = sessionService.findAll(statut, debutAfter, finBefore, pageable);
         return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
 
@@ -62,12 +72,6 @@ public class SessionController {
     @GetMapping("/archives")
     public ResponseEntity<List<SessionResponseDto>> getArchivedSessions() {
         List<SessionResponseDto> responseDtos = sessionService.findArchived();
-        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
-    }
-
-    @GetMapping("/statut")
-    public ResponseEntity<List<SessionResponseDto>> getSessionsByStatut(@RequestParam String statut) {
-        List<SessionResponseDto> responseDtos = sessionService.findByStatut(statut);
         return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
 
