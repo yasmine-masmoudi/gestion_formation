@@ -11,5 +11,6 @@ public class CreditRequestDto {
     private double montantComplet;
     private String type;
     private double avance;
+    private Boolean estPaye = false;  // Indicateur de paiement complet
     private Long enseignementId; // ID de l'enseignement associé
 }

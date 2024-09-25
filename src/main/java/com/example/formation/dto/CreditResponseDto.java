@@ -13,6 +13,7 @@ public class CreditResponseDto {
     private String type;
     private String statut;
     private double avance;
+    private Boolean estPaye = false;  // Indicateur de paiement complet
     private String dateCreation;      // Date gérée côté back-end
     private String dateModification;  // Date gérée côté back-end
     private String dateArchivage;     // Date gérée côté back-end
