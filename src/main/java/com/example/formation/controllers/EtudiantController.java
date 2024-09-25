@@ -17,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/etudiants")
-@Validated // Add this to enable method-level validation
+@Validated
 public class EtudiantController {
 
     @Autowired
@@ -42,7 +42,7 @@ public class EtudiantController {
         return new ResponseEntity<>(etudiantResponseDto, HttpStatus.CREATED);
     }
 
-    @DeleteMapping("/id/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         etudiantService.delete(id);
         return ResponseEntity.noContent().build();
@@ -60,8 +60,8 @@ public class EtudiantController {
         return ResponseEntity.accepted().body(etudiantResponseDto);
     }
 
-    @GetMapping("/id/{id_etudiant}")
-    public ResponseEntity<EtudiantResponseDto> findById(@PathVariable("id_etudiant") Long id) {
+    @GetMapping("/{id}")
+    public ResponseEntity<EtudiantResponseDto> findById(@PathVariable Long id) {
         EtudiantResponseDto etudiantResponseDto = etudiantService.findById(id);
         return ResponseEntity.ok(etudiantResponseDto);
     }

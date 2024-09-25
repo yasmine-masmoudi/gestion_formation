@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 @Service
 public class EtudiantServiceImpl implements EtudiantService {
 
-
     private final EtudiantDao etudiantDao;
     private final EtudiantMapper etudiantMapper;
     private final InscriptionService inscriptionService;
@@ -38,6 +37,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         this.presenceEtudiantService = presenceEtudiantService;
     }
 
+    // Sauvegarder un étudiant
     @Override
     public EtudiantResponseDto save(@Valid EtudiantRequestDto etudiantRequestDto) {
         EtudiantEntity etudiantEntity = etudiantMapper.toEntity(etudiantRequestDto);
@@ -45,6 +45,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantMapper.toDto(saved);
     }
 
+    // Supprimer un étudiant
     @Override
     public void delete(Long id) {
         if (!etudiantDao.existsById(id)) {
@@ -53,6 +54,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         etudiantDao.deleteById(id);
     }
 
+    // Archiver un étudiant
     @Override
     public EtudiantResponseDto archiverEtudiant(Long id) {
         EtudiantEntity etudiantEntity = etudiantDao.findById(id)
@@ -62,6 +64,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantMapper.toDto(updated);
     }
 
+    // Trouver un étudiant par son ID
     @Override
     public EtudiantResponseDto findById(Long id) {
         EtudiantEntity etudiantEntity = etudiantDao.findById(id)
@@ -69,6 +72,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantMapper.toDto(etudiantEntity);
     }
 
+    // Mettre à jour un étudiant
     @Override
     public EtudiantResponseDto update(@Valid EtudiantRequestDto etudiantRequestDto, Long id) {
         EtudiantEntity etudiantEntity = etudiantDao.findById(id)
@@ -78,6 +82,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantMapper.toDto(updated);
     }
 
+    // Trouver tous les étudiants avec pagination et filtres dynamiques
     @Override
     public Page<EtudiantResponseDto> findAll(int page, int size, String nom, String prenom, String statut, String sortBy) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
@@ -96,26 +101,21 @@ public class EtudiantServiceImpl implements EtudiantService {
 
         Page<EtudiantEntity> etudiantsPage = etudiantDao.findAll(spec, pageable);
         return etudiantsPage.map(etudiantMapper::toDto);
-
     }
 
+    // Récupérer les inscriptions d'un étudiant
     @Override
-    public List
-            <InscriptionEtudiantDto> getInscriptions(Long id) {
+    public List<InscriptionEtudiantDto> getInscriptions(Long id) {
         return inscriptionService.findByEtudiant(id);
     }
 
+    // Récupérer les présences d'un étudiant
     @Override
     public List<PresenceParEtudiantDto> getPresencesEtudiant(Long id) {
         return presenceEtudiantService.findByEtudiant(id);
     }
 
-    @Override
-    public EtudiantEntity findEntityById(Long id) {
-        return etudiantDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Etudiant non trouvé avec l'id " + id));
-    }
-
+    // Rechercher des étudiants par statut avec pagination
     @Override
     public Page<EtudiantResponseDto> findByStatut(String statut, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -125,6 +125,7 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantsPage.map(etudiantMapper::toDto);
     }
 
+    // Rechercher des étudiants par nom ou prénom avec pagination
     @Override
     public Page<EtudiantResponseDto> searchByNomOrPrenom(String query, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -135,15 +136,12 @@ public class EtudiantServiceImpl implements EtudiantService {
         return etudiantsPage.map(etudiantMapper::toDto);
     }
 
+    // Rechercher un étudiant par numéro de téléphone
     @Override
     public List<EtudiantResponseDto> findByNumTel(String numTel) {
-        List<EtudiantEntity> etudiants = etudiantDao.findByNumTel(numTel); // Correct type from DAO: EtudiantEntity
+        List<EtudiantEntity> etudiants = etudiantDao.findByNumTel(numTel);
         return etudiants.stream()
-                .map(etudiantMapper::toDto) // Mapping Entity to DTO
-                .collect(Collectors.toList()); // Collecting the result as List<EtudiantResponseDto>
+                .map(etudiantMapper::toDto)
+                .collect(Collectors.toList());
     }
-
-
-
 }
-
