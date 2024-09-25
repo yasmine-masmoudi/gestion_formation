@@ -14,13 +14,21 @@ import com.example.formation.mappers.PresenceParEtudiantMapper;
 import com.example.formation.mappers.PresenceParSeanceMapper;
 import com.example.formation.services.fascade.SeanceService;
 import com.example.formation.services.fascade.PresenceEtudiantService;
-import com.example.formation.services.fascade.SeanceService;
+import com.example.formation.specifications.PresenceEtudiantSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.example.formation.specifications.PresenceEtudiantSpecification.hasEtudiantId;
+import static com.example.formation.specifications.PresenceEtudiantSpecification.hasSeanceId;
 
 @Service
 public class PresenceEtudiantServiceImpl implements PresenceEtudiantService {
@@ -104,17 +112,71 @@ public class PresenceEtudiantServiceImpl implements PresenceEtudiantService {
 
     @Override
     public List<PresenceParSeanceDto> findBySeance(Long seanceId) {
-        return presenceEtudiantDao.findAll().stream()
-                .filter(presence -> presence.getSeance().getId().equals(seanceId))
+        Specification<PresenceEtudiantEntity> seanceSpec = hasSeanceId(seanceId);
+        return presenceEtudiantDao.findAll(seanceSpec).stream()
                 .map(presenceParSeanceMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<PresenceParEtudiantDto> findByEtudiant(Long etudiantId) {
-        return presenceEtudiantDao.findAll().stream()
-                .filter(presence -> presence.getEtudiant().getId().equals(etudiantId))
+        Specification<PresenceEtudiantEntity> etudiantSpec = hasEtudiantId(etudiantId);
+        return presenceEtudiantDao.findAll(etudiantSpec).stream()
                 .map(presenceParEtudiantMapper::toDto)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PresenceParSeanceDto> findBySeanceAndPresence(Long seanceId, boolean presence, int page, int size, String sortField) {
+        Specification<PresenceEtudiantEntity> seanceSpec = PresenceEtudiantSpecification.hasSeanceId(seanceId)
+                .and(PresenceEtudiantSpecification.hasPresence(presence));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortField));
+
+        Page<PresenceEtudiantEntity> resultPage = presenceEtudiantDao.findAll(seanceSpec, pageable);
+
+        return resultPage.stream()
+                .map(presenceParSeanceMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PresenceParEtudiantDto> findByEtudiantAndPresence(Long etudiantId, boolean presence, int page, int size, String sortField) {
+        Specification<PresenceEtudiantEntity> etudiantSpec = PresenceEtudiantSpecification.hasEtudiantId(etudiantId)
+                .and(PresenceEtudiantSpecification.hasPresence(presence));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortField));
+
+        Page<PresenceEtudiantEntity> resultPage = presenceEtudiantDao.findAll(etudiantSpec, pageable);
+
+        return resultPage.stream()
+                .map(presenceParEtudiantMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<PresenceParEtudiantDto> findAllWithFilters(Long etudiantId, Long seanceId, Boolean presence, int page, int size, String sortField) {
+        // Créez une spécification vide
+        Specification<PresenceEtudiantEntity> spec = Specification.where(null);
+
+        // Appliquer les filtres dynamiques
+        if (etudiantId != null) {
+            spec = spec.and(PresenceEtudiantSpecification.hasEtudiantId(etudiantId));
+        }
+        if (seanceId != null) {
+            spec = spec.and(PresenceEtudiantSpecification.hasSeanceId(seanceId));
+        }
+        if (presence != null) {
+            spec = spec.and(PresenceEtudiantSpecification.hasPresence(presence));
+        }
+
+        // Créez un objet Pageable pour la pagination et le tri
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortField));
+
+        // Recherchez les résultats avec la spécification et la pagination
+        Page<PresenceEtudiantEntity> resultPage = presenceEtudiantDao.findAll(spec, pageable);
+
+        // Convertissez les entités en DTOs et retournez la page
+        return resultPage.map(presenceParEtudiantMapper::toDto);
     }
 }
