@@ -10,9 +10,11 @@ import com.example.formation.dto.FormateurResponseDto;
 import com.example.formation.models.FormateurEntity;
 import com.example.formation.mappers.FormateurMapper; // Importez le bon package
 import com.example.formation.services.fascade.FormateurService;
+import com.example.formation.specifications.FormateurSpecification;
 import jakarta.persistence.EntityNotFoundException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -85,5 +87,38 @@ public class FormateurServiceImpl implements FormateurService {
     @Override
     public void deleteArchivedFormateur(Long id) {
         formateurDao.deleteById(id);
+    }
+
+    @Override
+    public List<FormateurResponseDto> filterFormateurs(String nom, String prenom, String numTel, String email, String specialite, String statut) {
+        Specification<FormateurEntity> spec = Specification.where(nom != null ? FormateurSpecification.hasNom(nom) : null)
+                .and(prenom != null ? FormateurSpecification.hasPrenom(prenom) : null)
+                .and(numTel != null ? FormateurSpecification.hasNumTel(numTel) : null)
+                .and(email != null ? FormateurSpecification.hasEmail(email) : null)
+                .and(specialite != null ? FormateurSpecification.hasSpecialite(specialite) : null)
+                .and(statut != null ? FormateurSpecification.hasStatut(statut) : null);
+
+        List<FormateurEntity> formateurs = formateurDao.findAll(spec);
+
+        // Convertir les entités en DTO
+        return formateurs.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    private FormateurResponseDto convertToDto(FormateurEntity formateur) {
+        return new FormateurResponseDto(
+                formateur.getId(),
+                formateur.getNom(),
+                formateur.getPrenom(),
+                formateur.getNum_tel(),
+                formateur.getEmail(),
+                formateur.getCIN(),
+                formateur.getSpecialité(),
+                formateur.getStatut(),
+                formateur.getDate_creation(),
+                formateur.getDate_modification(),
+                formateur.getDate_archivage()
+        );
     }
 }
