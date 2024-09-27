@@ -14,7 +14,6 @@ public interface EtudiantDao extends JpaRepository<EtudiantEntity,Long>, JpaSpec
 
     List<EtudiantEntity> findByNumTel(String numTel);
     Page<EtudiantEntity> findByStatut(String statut, Pageable pageable);
-//    Page<EtudiantEntity> findByDateCreationAfter(String date_creation, Pageable pageable);
     Page<EtudiantEntity> findByNomContainingOrPrenomContaining(String nom, String prenom, Pageable pageable);
     List<EtudiantEntity> findByNumTelContaining(String numTel);
 

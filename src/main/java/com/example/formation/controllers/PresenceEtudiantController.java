@@ -5,10 +5,12 @@ import com.example.formation.dto.PresenceParEtudiantDto;
 import com.example.formation.dto.PresenceParSeanceDto;
 import com.example.formation.services.fascade.PresenceEtudiantService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -23,14 +25,15 @@ public class PresenceEtudiantController {
     }
 
     @PostMapping
-    public ResponseEntity<PresenceParEtudiantDto> createPresence(@RequestBody PresenceEtudiantRequestDto presenceEtudiantRequestDto) {
+    public ResponseEntity<PresenceParEtudiantDto> createPresence(
+            @Valid @RequestBody PresenceEtudiantRequestDto presenceEtudiantRequestDto) {
         PresenceParEtudiantDto responseDto = presenceEtudiantService.save(presenceEtudiantRequestDto);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
 
     @PutMapping("/{seanceId}/{etudiantId}")
     public ResponseEntity<PresenceParEtudiantDto> updatePresence(
-            @RequestBody PresenceEtudiantRequestDto presenceEtudiantRequestDto,
+            @Valid @RequestBody PresenceEtudiantRequestDto presenceEtudiantRequestDto,
             @PathVariable Long seanceId,
             @PathVariable Long etudiantId) {
         PresenceParEtudiantDto responseDto = presenceEtudiantService.update(presenceEtudiantRequestDto, seanceId, etudiantId);
@@ -65,5 +68,40 @@ public class PresenceEtudiantController {
     public ResponseEntity<List<PresenceParEtudiantDto>> getPresencesByEtudiant(@PathVariable Long etudiantId) {
         List<PresenceParEtudiantDto> responseDtos = presenceEtudiantService.findByEtudiant(etudiantId);
         return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+
+    @GetMapping("/seance/{seanceId}/presence")
+    public ResponseEntity<List<PresenceParSeanceDto>> getPresencesBySeanceAndPresence(
+            @PathVariable Long seanceId,
+            @RequestParam boolean presence,
+            @RequestParam int page,
+            @RequestParam int size,
+            @RequestParam String sortField) {
+        List<PresenceParSeanceDto> responseDtos = presenceEtudiantService.findBySeanceAndPresence(seanceId, presence, page, size, sortField);
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+
+    @GetMapping("/etudiant/{etudiantId}/presence")
+    public ResponseEntity<List<PresenceParEtudiantDto>> getPresencesByEtudiantAndPresence(
+            @PathVariable Long etudiantId,
+            @RequestParam boolean presence,
+            @RequestParam int page,
+            @RequestParam int size,
+            @RequestParam String sortField) {
+        List<PresenceParEtudiantDto> responseDtos = presenceEtudiantService.findByEtudiantAndPresence(etudiantId, presence, page, size, sortField);
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<Page<PresenceParEtudiantDto>> getPresencesWithFilters(
+            @RequestParam(required = false) Long etudiantId,
+            @RequestParam(required = false) Long seanceId,
+            @RequestParam(required = false) Boolean presence,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortField) {
+
+        Page<PresenceParEtudiantDto> presences = presenceEtudiantService.findAllWithFilters(etudiantId, seanceId, presence, page, size, sortField);
+        return new ResponseEntity<>(presences, HttpStatus.OK);
     }
 }

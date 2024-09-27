@@ -8,7 +8,11 @@ import com.example.formation.mappers.SessionMapper;
 import com.example.formation.models.InstanceFormationEntity;
 import com.example.formation.models.SessionEntity;
 import com.example.formation.services.fascade.SessionService;
+import com.example.formation.specifications.SessionSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -57,14 +61,10 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public void delete(Long id) {
+        if (!sessionDao.existsById(id)) {
+            throw new EntityNotFoundException("Session not found with id " + id);
+        }
         sessionDao.deleteById(id);
-    }
-
-    @Override
-    public List<SessionResponseDto> findAll() {
-        return sessionDao.findAll().stream()
-                .map(mapper::toDto)
-                .collect(Collectors.toList());
     }
 
     @Override
@@ -103,17 +103,14 @@ public class SessionServiceImpl implements SessionService {
             LocalDate fin = LocalDate.parse(session.getFin(), DateTimeFormatter.ISO_LOCAL_DATE);
 
             if (debut.isAfter(now)) {
-                // La session commence après aujourd'hui
                 if (!"planifie".equals(session.getStatut())) {
                     session.setStatut("planifie");
                 }
             } else if (fin.isBefore(now)) {
-                // La session se termine avant aujourd'hui
                 if (!"termine".equals(session.getStatut())) {
                     session.setStatut("termine");
                 }
             } else {
-                // La session est active si elle est en cours
                 if (!"actif".equals(session.getStatut())) {
                     session.setStatut("actif");
                 }
@@ -124,11 +121,23 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public List<SessionResponseDto> findByStatut(String statut) {
-        return sessionDao.findByStatut(statut).stream()
-                .map(mapper::toDto)
-                .collect(Collectors.toList());
+    public Page<SessionResponseDto> findAll(String statut, LocalDate debutAfter, LocalDate finBefore, Pageable pageable) {
+        Specification<SessionEntity> spec = Specification.where(null);
+
+        if (statut != null && !statut.isEmpty()) {
+            spec = spec.and(SessionSpecification.hasStatut(statut));
+        }
+        if (debutAfter != null) {
+            spec = spec.and(SessionSpecification.hasDebutAfter(debutAfter));
+        }
+        if (finBefore != null) {
+            spec = spec.and(SessionSpecification.hasFinBefore(finBefore));
+        }
+
+        Page<SessionEntity> page = sessionDao.findAll(spec, pageable);
+        return page.map(mapper::toDto);
     }
+
     @Override
     public List<SessionResponseDto> findCurrentSessions() {
         LocalDate now = LocalDate.now();
@@ -155,17 +164,14 @@ public class SessionServiceImpl implements SessionService {
         for (InstanceFormationEntity instance : session.getInstancesFormation()) {
             String statut = instance.getStatut();
 
-            // Toujours ajouter les dépenses
-            totalExpenses += instance.getSom_depenses(); // Assuming `getDepenses` method exists
+            totalExpenses += instance.getSom_depenses(); // Assuming `getSomDepenses` method exists
 
             if ("archivé".equals(statut)) {
-                // Ignorer toutes les autres valeurs pour les instances archivées
                 continue;
             } else if (!"annulé".equals(statut)) {
-                // Pour les instances non annulées et non archivées, on calcule tout
                 totalHours += instance.getNbre_heures(); // Assuming `getNbreHeures` method exists
                 totalPrice += instance.getPrix(); // Assuming `getPrix` method exists
-                totalFormations++; // Counting formations
+                totalFormations++;
             }
         }
 
@@ -176,8 +182,4 @@ public class SessionServiceImpl implements SessionService {
 
         sessionDao.save(session);
     }
-
-
-
-
 }
