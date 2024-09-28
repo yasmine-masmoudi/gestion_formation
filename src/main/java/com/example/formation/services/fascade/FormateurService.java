@@ -13,5 +13,5 @@ public interface FormateurService {
     List<FormateurResponseDto> getAllFormateurs();
     List<FormateurResponseDto> getArchivedFormateurs();
     void deleteArchivedFormateur(Long id);
-    List<FormateurResponseDto> filterFormateurs(String nom, String prenom, String numTel, String email, String specialite, String statut);
+    List<FormateurResponseDto> filterFormateurs(String nom, String prenom, String numTel, String email, String specialite, String statut,String cin);
 }

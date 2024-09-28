@@ -11,8 +11,10 @@ import com.example.formation.mappers.EnseignementFormateurMapper;
 import com.example.formation.mappers.EnseignementInstanceMapper;
 import com.example.formation.models.*;
 import com.example.formation.services.fascade.EnseignementService;
+import com.example.formation.specifications.EnseignementSpecification;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -181,6 +183,19 @@ public class EnseignementServiceImpl implements EnseignementService{
         EnseignementEntity enseignement = enseignementDao.findById(enseignementId)
                 .orElseThrow(() -> new RuntimeException("Enseignement non trouvé"));
         return enseignement.getPrix_heures() * enseignement.getNbre_heures();
+    }
+
+    @Override
+    public List<EnseignementFormateurDto> filterEnseignements(String statut, String startDate, String endDate) {
+        Specification<EnseignementEntity> spec = Specification.where(EnseignementSpecification.hasStatut(statut))
+                .and(EnseignementSpecification.dateCreationBetween(startDate, endDate));
+
+        List<EnseignementEntity> results = enseignementDao.findAll(spec);
+
+        // Mapper les résultats en DTOs
+        return results.stream()
+                .map(enseignementFormateurMapper::toDto) // Utiliser le mapper pour convertir en DTO
+                .collect(Collectors.toList());
     }
 
 }

@@ -36,4 +36,8 @@ public class FormateurSpecification {
         return (Root<FormateurEntity> root, CriteriaQuery<?> query, CriteriaBuilder cb) ->
                 cb.equal(root.get("statut"), statut);
     }
+    public static Specification<FormateurEntity> hasCin(String cin) {
+        return (Root<FormateurEntity> root, CriteriaQuery<?> query, CriteriaBuilder cb) ->
+                cb.equal(root.get("cin"), cin);
+    }
 }

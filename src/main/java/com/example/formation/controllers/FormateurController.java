@@ -67,19 +67,19 @@ public class FormateurController {
         formateurService.deleteArchivedFormateur(id);
         return ResponseEntity.noContent().build();
     }
-    @PostMapping("/filter")
-    public ResponseEntity<List<FormateurResponseDto>> filterFormateurs(@RequestBody FormateurRequestDto filterDto) {
-        List<FormateurResponseDto> result = formateurService.filterFormateurs(
-                filterDto.getNom(),
-                filterDto.getPrenom(),
-                filterDto.getNum_tel(),
-                filterDto.getEmail(),
-                filterDto.getSpecialité(),
-                filterDto.getStatut()
-        );
+    @GetMapping("/filter")
+    public ResponseEntity<List<FormateurResponseDto>> filterFormateurs(
+            @RequestParam(required = false) String nom,
+            @RequestParam(required = false) String prenom,
+            @RequestParam(required = false) String numTel,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String specialite,
+            @RequestParam(required = false) String statut,
+            @RequestParam(required = false) String cin) {
+
+        List<FormateurResponseDto> result = formateurService.filterFormateurs(nom, prenom, numTel, email, specialite, statut, cin);
         return ResponseEntity.ok(result);
     }
-
 
 
 }

@@ -111,4 +111,13 @@ public class EnseignementController {
         List<EnseignementFormateurDto> enseignements = enseignementService.findByIdFormateur(formateurId);
         return new ResponseEntity<>(enseignements, HttpStatus.OK);
     }
+
+    @GetMapping("/filter")
+    public ResponseEntity<List<EnseignementFormateurDto>> filterEnseignements(
+            @RequestParam(required = false) String statut,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        List<EnseignementFormateurDto> result = enseignementService.filterEnseignements(statut, startDate, endDate);
+        return ResponseEntity.ok(result);
+    }
 }
