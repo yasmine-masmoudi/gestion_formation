@@ -18,5 +18,5 @@ public class InscriptionRequestDto {
     private double somTranches;
     private String dateCreation;
     private String dateModification;
-    private String dateArchivage;
+//    private String dateArchivage;
 }

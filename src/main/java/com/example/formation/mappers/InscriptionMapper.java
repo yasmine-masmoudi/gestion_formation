@@ -15,7 +15,7 @@ public interface InscriptionMapper {
     @Mapping(source = "somTranches", target = "som_tranches")
     @Mapping(source = "dateCreation", target = "date_creation")
     @Mapping(source = "dateModification", target = "date_modification")
-    @Mapping(source = "dateArchivage", target = "date_archivage")
+//    @Mapping(source = "dateArchivage", target = "date_archivage")
     InscriptionEntity toEntity(InscriptionRequestDto inscriptionRequestDto);
 
     @Mapping(target = "id.inst_formation_id", source = "inscriptionRequestDto.instFormationId")
@@ -24,6 +24,6 @@ public interface InscriptionMapper {
     @Mapping(target = "som_tranches", source = "inscriptionRequestDto.somTranches")
     @Mapping(target = "date_creation", source = "inscriptionRequestDto.dateCreation")
     @Mapping(target = "date_modification", source = "inscriptionRequestDto.dateModification")
-    @Mapping(target = "date_archivage", source = "inscriptionRequestDto.dateArchivage")
+//    @Mapping(target = "date_archivage", source = "inscriptionRequestDto.dateArchivage")
     void updateEntityFromDto(InscriptionRequestDto inscriptionRequestDto, @MappingTarget InscriptionEntity inscriptionEntity);
 }

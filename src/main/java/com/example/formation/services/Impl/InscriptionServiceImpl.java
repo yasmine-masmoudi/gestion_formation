@@ -76,15 +76,15 @@ public class InscriptionServiceImpl implements InscriptionService {
         return inscriptionInstanceMapper.toDto(updated);
     }
 
-    @Override
-    public void archiverInscription(Long instFormationId, Long etudiantId) {
-        InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
-        InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
-
-        inscriptionEntity.setStatut("archivé");
-        inscriptionDao.save(inscriptionEntity);
-    }
+//    @Override
+//    public void archiverInscription(Long instFormationId, Long etudiantId) {
+//        InscriptionKey id = new InscriptionKey(instFormationId, etudiantId);
+//        InscriptionEntity inscriptionEntity = inscriptionDao.findById(id)
+//                .orElseThrow(() -> new EntityNotFoundException("Inscription non trouvée avec l'id " + id));
+//
+//        inscriptionEntity.setStatut("archivé");
+//        inscriptionDao.save(inscriptionEntity);
+//    }
 
     @Override
     public Page<InscriptionEtudiantDto> findAll(Pageable pageable) {
@@ -149,12 +149,12 @@ public class InscriptionServiceImpl implements InscriptionService {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<InscriptionEtudiantDto> afficherListeInscriArchivees() {
-        return inscriptionDao.findByStatut("archivé").stream()
-                .map(inscriptionEtudiantMapper::toDto)
-                .collect(Collectors.toList());
-    }
+//    @Override
+//    public List<InscriptionEtudiantDto> afficherListeInscriArchivees() {
+//        return inscriptionDao.findByStatut("archivé").stream()
+//                .map(inscriptionEtudiantMapper::toDto)
+//                .collect(Collectors.toList());
+//    }
 
     @Override
     public List<InscriptionEtudiantDto> findByEtudiant(Long etudiantId) {

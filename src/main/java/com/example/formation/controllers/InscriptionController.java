@@ -42,11 +42,11 @@ public class InscriptionController {
         return ResponseEntity.ok(updatedInscription);
     }
 
-    @PatchMapping("/archiver/{instFormationId}/{etudiantId}")
-    public ResponseEntity<Void> archiveInscription(@PathVariable Long instFormationId, @PathVariable Long etudiantId) {
-        inscriptionService.archiverInscription(instFormationId, etudiantId);
-        return ResponseEntity.noContent().build();
-    }
+//    @PatchMapping("/archiver/{instFormationId}/{etudiantId}")
+//    public ResponseEntity<Void> archiveInscription(@PathVariable Long instFormationId, @PathVariable Long etudiantId) {
+//        inscriptionService.archiverInscription(instFormationId, etudiantId);
+//        return ResponseEntity.noContent().build();
+//    }
 
     @GetMapping
     public ResponseEntity<Page<InscriptionEtudiantDto>> getAllInscriptions(
@@ -69,11 +69,11 @@ public class InscriptionController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/archivées")
-    public ResponseEntity<List<InscriptionEtudiantDto>> getArchivedInscriptions() {
-        List<InscriptionEtudiantDto> archivedInscriptions = inscriptionService.afficherListeInscriArchivees();
-        return ResponseEntity.ok(archivedInscriptions);
-    }
+//    @GetMapping("/archivées")
+//    public ResponseEntity<List<InscriptionEtudiantDto>> getArchivedInscriptions() {
+//        List<InscriptionEtudiantDto> archivedInscriptions = inscriptionService.afficherListeInscriArchivees();
+//        return ResponseEntity.ok(archivedInscriptions);
+//    }
 
     @GetMapping("/etudiant/{etudiantId}")
     public ResponseEntity<List<InscriptionEtudiantDto>> getInscriptionsByEtudiant(

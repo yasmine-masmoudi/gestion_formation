@@ -16,7 +16,7 @@ public interface InscriptionService {
 
     InscriptionInstanceDto update(InscriptionRequestDto inscriptionRequestDto, Long instFormationId, Long etudiantId);
 
-    void archiverInscription(Long instFormationId, Long etudiantId);
+//    void archiverInscription(Long instFormationId, Long etudiantId);
 
     Page<InscriptionEtudiantDto> findAll(Pageable pageable);
 
@@ -28,7 +28,7 @@ public interface InscriptionService {
 
     List<TrancheResponseDto> getTranches(Long instFormationId, Long etudiantId);
 
-    List<InscriptionEtudiantDto> afficherListeInscriArchivees();  // Nouvelle méthode
+//    List<InscriptionEtudiantDto> afficherListeInscriArchivees();  // Nouvelle méthode
 
     List<InscriptionEtudiantDto> findByEtudiant(Long etudiantId);
 
