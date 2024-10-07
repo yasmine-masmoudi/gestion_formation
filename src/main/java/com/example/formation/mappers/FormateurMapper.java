@@ -33,6 +33,7 @@ public interface FormateurMapper {
  @Mapping(source = "email", target = "email")
  @Mapping(source = "CIN", target = "CIN")
  @Mapping(source = "specialité", target = "specialité")
+ @Mapping(source = "statut", target = "statut")
  FormateurEntity toFormateurEntity(FormateurRequestDto formateurRequestDto);
 
  @Mapping(target = "id", ignore = true)

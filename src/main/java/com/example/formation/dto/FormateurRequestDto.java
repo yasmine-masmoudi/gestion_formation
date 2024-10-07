@@ -15,6 +15,7 @@ public class FormateurRequestDto {
     private String CIN;
     private String email;
     private String specialité;
+    private String statut;
 
 
 

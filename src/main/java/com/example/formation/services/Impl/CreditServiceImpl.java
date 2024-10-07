@@ -11,7 +11,9 @@ import com.example.formation.services.fascade.EnseignementService;
 import com.example.formation.services.Impl.EnseignementServiceImpl;
 import com.example.formation.models.EnseignementEntity;
 import com.example.formation.services.fascade.CreditService;
+import com.example.formation.specifications.CreditSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -125,4 +127,18 @@ public class CreditServiceImpl implements CreditService {
 
         return estPaye;
     }
+
+    @Override
+    public List<CreditResponseDto> filterCredits(String statut, String type, String startDate, String endDate, Double montantComplet) {
+        Specification<CreditEntity> spec = Specification.where(CreditSpecification.hasStatut(statut))
+                .and(CreditSpecification.hasType(type))
+                .and(CreditSpecification.hasDateCreationBetween(startDate, endDate))
+                .and(CreditSpecification.hasMontantComplet(montantComplet));
+
+        List<CreditEntity> credits = creditRepository.findAll(spec);
+        return credits.stream()
+                .map(creditMapper::toDto) // Utilisation du mapper pour convertir chaque entité en DTO
+                .collect(Collectors.toList());
+    }
+
 }

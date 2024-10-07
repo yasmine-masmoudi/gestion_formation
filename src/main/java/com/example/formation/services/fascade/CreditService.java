@@ -18,4 +18,6 @@ public interface CreditService {
     CreditResponseDto findCreditById(Long creditId);
     public void verserAvance(Long creditId, double montant);
     public boolean estPaye(EnseignementKey enseignementId);
+    List<CreditResponseDto> filterCredits(String statut, String type, String startDate, String endDate, Double montantComplet);
+
 }

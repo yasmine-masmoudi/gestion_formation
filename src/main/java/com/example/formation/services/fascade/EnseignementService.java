@@ -17,6 +17,7 @@ public interface EnseignementService {
     EnseignementFormateurDto findById(EnseignementKey enseignementId);
     List<EnseignementFormateurDto> findByIdFormateur(Long formateurId);
     public double calculerMontantComplet(EnseignementKey enseignementId);
+    List<EnseignementFormateurDto> filterEnseignements(String statut, String startDate, String endDate);
 
 
 

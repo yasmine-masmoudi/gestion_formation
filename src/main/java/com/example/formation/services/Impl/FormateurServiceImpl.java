@@ -10,9 +10,11 @@ import com.example.formation.dto.FormateurResponseDto;
 import com.example.formation.models.FormateurEntity;
 import com.example.formation.mappers.FormateurMapper; // Importez le bon package
 import com.example.formation.services.fascade.FormateurService;
+import com.example.formation.specifications.FormateurSpecification;
 import jakarta.persistence.EntityNotFoundException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -86,4 +88,21 @@ public class FormateurServiceImpl implements FormateurService {
     public void deleteArchivedFormateur(Long id) {
         formateurDao.deleteById(id);
     }
+
+    @Override
+    public List<FormateurResponseDto> filterFormateurs(String nom, String prenom, String numTel, String email, String specialite, String statut,String cin) {
+        Specification<FormateurEntity> spec = Specification.where(nom != null ? FormateurSpecification.hasNom(nom) : null)
+                .and(prenom != null ? FormateurSpecification.hasPrenom(prenom) : null)
+                .and(numTel != null ? FormateurSpecification.hasNumTel(numTel) : null)
+                .and(email != null ? FormateurSpecification.hasEmail(email) : null)
+                .and(specialite != null ? FormateurSpecification.hasSpecialite(specialite) : null)
+                .and(statut != null ? FormateurSpecification.hasStatut(statut) : null)
+                .and(cin != null ? FormateurSpecification.hasCin(cin) : null);
+
+        List<FormateurEntity> formateurs = formateurDao.findAll(spec);
+        return formateurs.stream()
+                .map(formateurMapper::toFormateurResponseDto) // Convertir chaque entité en DTO
+                .collect(Collectors.toList());
+    }
+
 }

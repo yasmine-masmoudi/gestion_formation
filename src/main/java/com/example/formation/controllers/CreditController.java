@@ -74,4 +74,16 @@ public class CreditController {
         creditService.deleteCredit(creditId);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/filter")
+    public ResponseEntity<List<CreditResponseDto>> filterCredits(
+            @RequestParam(required = false) String statut,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) Double montantComplet) {
+
+        List<CreditResponseDto> result = creditService.filterCredits(statut, type, startDate, endDate, montantComplet);
+        return ResponseEntity.ok(result);
+    }
+
 }
