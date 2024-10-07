@@ -33,9 +33,9 @@ public class EtudiantRequestDto {
     private String date_modification;
     private String date_archivage;
 
-    // Liste de clés composites pour les inscriptions
-    private List<InscriptionKeyDto> inscriptionsKeys;
-
-    // Liste de clés composites pour les présences
-    private List<PresenceEtudiantKeyDto> presencesEtudiantsKeys;
+//    // Liste de clés composites pour les inscriptions
+//    private List<InscriptionKeyDto> inscriptionsKeys;
+//
+//    // Liste de clés composites pour les présences
+//    private List<PresenceEtudiantKeyDto> presencesEtudiantsKeys;
 }
