@@ -140,16 +140,12 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public List<SessionResponseDto> findCurrentSessions() {
-        LocalDate now = LocalDate.now();
         return sessionDao.findAll().stream()
-                .filter(session -> {
-                    LocalDate debut = LocalDate.parse(session.getDebut(), DateTimeFormatter.ISO_LOCAL_DATE);
-                    LocalDate fin = LocalDate.parse(session.getFin(), DateTimeFormatter.ISO_LOCAL_DATE);
-                    return !debut.isAfter(now) && !fin.isBefore(now);
-                })
+                .filter(session -> "actif".equalsIgnoreCase(session.getStatut())) // Vérifie uniquement si le statut est "actif"
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
+
 
     @Override
     public void updateSessionMetrics(Long sessionId) {
@@ -161,25 +157,45 @@ public class SessionServiceImpl implements SessionService {
         double totalExpenses = 0.0;
         int totalFormations = 0;
 
+        // Check if the session has any associated instances
+        if (session.getInstancesFormation() == null || session.getInstancesFormation().isEmpty()) {
+            // Handle case where no instances are present
+            session.setNbreTotalHeures(totalHours);
+            session.setPrixTotalFormation(totalPrice);
+            session.setSomDepenses(totalExpenses);
+            session.setNbreTotalFormation(totalFormations);
+            sessionDao.save(session);
+            return; // Exit early since there's nothing to calculate
+        }
+
+        // Iterate through each InstanceFormationEntity to calculate metrics
         for (InstanceFormationEntity instance : session.getInstancesFormation()) {
             String statut = instance.getStatut();
 
-            totalExpenses += instance.getSom_depenses(); // Assuming `getSomDepenses` method exists
+            // Accumulate total expenses from all instances
+            totalExpenses += instance.getSom_depenses(); // Use the correct method name
 
+            // Skip archived instances
             if ("archivé".equals(statut)) {
                 continue;
-            } else if (!"annulé".equals(statut)) {
-                totalHours += instance.getNbre_heures(); // Assuming `getNbreHeures` method exists
-                totalPrice += instance.getPrix(); // Assuming `getPrix` method exists
+            }
+
+            // Include non-canceled instances in the calculations
+            if (!"annulé".equals(statut)) {
+                totalHours += instance.getNbre_heures(); // Use the correct method name
+                totalPrice += instance.getPrix(); // Use the correct method name
                 totalFormations++;
             }
         }
 
+        // Update the session metrics
         session.setNbreTotalHeures(totalHours);
         session.setPrixTotalFormation(totalPrice);
         session.setSomDepenses(totalExpenses);
         session.setNbreTotalFormation(totalFormations);
 
+        // Save updated session
         sessionDao.save(session);
     }
+
 }

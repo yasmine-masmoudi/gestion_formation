@@ -14,11 +14,29 @@ public class InstanceFormationListener {
     @Autowired
     private SessionService sessionService;
 
+    // This method is called after an InstanceFormationEntity is created
     @PostPersist
+    public void onInstanceCreated(InstanceFormationEntity instance) {
+        updateSessionMetrics(instance);
+    }
+
+    // This method is called after an InstanceFormationEntity is updated
     @PostUpdate
+    public void onInstanceUpdated(InstanceFormationEntity instance) {
+        updateSessionMetrics(instance);
+    }
+
+    // This method is called after an InstanceFormationEntity is removed
     @PostRemove
-    public void onInstanceChanged(InstanceFormationEntity instance) {
-        Long sessionId = instance.getSession().getId();  // Récupère l'ID de la session associée
-        sessionService.updateSessionMetrics(sessionId);  // Appelle la méthode pour mettre à jour les métriques de la session
+    public void onInstanceRemoved(InstanceFormationEntity instance) {
+        updateSessionMetrics(instance);
+    }
+
+    // Method to update session metrics
+    private void updateSessionMetrics(InstanceFormationEntity instance) {
+        if (instance.getSession() != null) {
+            Long sessionId = instance.getSession().getId(); // Get the session ID
+            sessionService.updateSessionMetrics(sessionId); // Call the session service to update metrics
+        }
     }
 }

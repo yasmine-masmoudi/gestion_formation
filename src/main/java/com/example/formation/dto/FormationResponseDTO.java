@@ -18,7 +18,7 @@ import java.util.List;
         private String date_creation;
         private String date_modification;
         private Date date_archivage;
-        private List<InstanceFormationResponseDto> instancesFormation;
+//        private List<InstanceFormationResponseDto> instancesFormation;
         private List<MatiereResponseDto> matiere;
 
 
