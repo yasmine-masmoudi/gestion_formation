@@ -14,6 +14,8 @@ import com.example.formation.services.fascade.EnseignementService;
 import com.example.formation.specifications.EnseignementSpecification;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -122,12 +124,12 @@ public class EnseignementServiceImpl implements EnseignementService{
     }
 
     @Override
-    public List<EnseignementFormateurDto> findAllEnseignement() {
+    public Page<EnseignementFormateurDto> findAllEnseignement(Pageable pageable) {
         // Récupérer tous les enseignements
-        List<EnseignementEntity> enseignements = enseignementDao.findAll();
+        Page<EnseignementEntity> enseignements = enseignementDao.findAll(pageable);
 
         // Mapper chaque entité EnseignementEntity vers un DTO EnseignementFormateurDto
-        return enseignements.stream()
+        return enseignements
                 .map(enseignement -> {
                     EnseignementFormateurDto dto = new EnseignementFormateurDto();
 
@@ -145,18 +147,15 @@ public class EnseignementServiceImpl implements EnseignementService{
                     dto.setFinInstance(enseignement.getInstanceFormation().getFin());
 
                     return dto;
-                })
-                .collect(Collectors.toList()); // Convertir le stream en liste
+                });
     }
 
     @Override
-    public List<EnseignementFormateurDto> getArchivedEnseignements() {    // Récupérer la liste des enseignements dont le statut est "archivé"
-        List<EnseignementEntity> archivedEnseignements = enseignementDao.findByStatut("archivé");
+    public Page<EnseignementFormateurDto> getArchivedEnseignements(Pageable pageable) {    // Récupérer la liste des enseignements dont le statut est "archivé"
+        Page<EnseignementEntity> archivedEnseignements = enseignementDao.findByStatut("archivé",pageable);
 
         // Mapper les entités récupérées en DTOs
-        return archivedEnseignements.stream()
-                .map(enseignementFormateurMapper::toDto) // Utiliser le mapper pour convertir l'entité en DTO
-                .collect(Collectors.toList()); // Collecter les DTOs dans une liste
+        return archivedEnseignements.map(enseignementFormateurMapper::toDto);// Utiliser le mapper pour convertir l'entité en DTO
     }
 
     @Override
@@ -168,14 +167,12 @@ public class EnseignementServiceImpl implements EnseignementService{
         // Convertir l'entité trouvée en DTO
         return enseignementFormateurMapper.toDto(enseignementEntity);}
     @Override
-    public List<EnseignementFormateurDto> findByIdFormateur(Long formateurId) {
+    public Page<EnseignementFormateurDto> findByIdFormateur(Long formateurId,Pageable pageable) {
         // Rechercher les enseignements par formateurId
-        List<EnseignementEntity> enseignements = enseignementDao.findByFormateurId(formateurId);
+        Page<EnseignementEntity> enseignements = enseignementDao.findByFormateurId(formateurId,pageable);
 
         // Convertir les entités trouvées en DTOs
-        return enseignements.stream()
-                .map(enseignementFormateurMapper::toDto)
-                .collect(Collectors.toList());
+        return enseignements.map(enseignementFormateurMapper::toDto);
     }
 
     @Override
@@ -186,16 +183,14 @@ public class EnseignementServiceImpl implements EnseignementService{
     }
 
     @Override
-    public List<EnseignementFormateurDto> filterEnseignements(String statut, String startDate, String endDate) {
+    public Page<EnseignementFormateurDto> filterEnseignements(String statut, String startDate, String endDate,Pageable pageable) {
         Specification<EnseignementEntity> spec = Specification.where(EnseignementSpecification.hasStatut(statut))
                 .and(EnseignementSpecification.dateCreationBetween(startDate, endDate));
 
-        List<EnseignementEntity> results = enseignementDao.findAll(spec);
+        Page<EnseignementEntity> results = enseignementDao.findAll(spec,pageable);
 
         // Mapper les résultats en DTOs
-        return results.stream()
-                .map(enseignementFormateurMapper::toDto) // Utiliser le mapper pour convertir en DTO
-                .collect(Collectors.toList());
+        return results.map(enseignementFormateurMapper::toDto); // Utiliser le mapper pour convertir en DTO
     }
 
 }

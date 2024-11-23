@@ -6,6 +6,8 @@ import com.example.formation.dto.EnseignementRequestDto;
 import com.example.formation.models.EnseignementKey;
 import com.example.formation.services.fascade.EnseignementService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -77,8 +79,8 @@ public class EnseignementController {
 
     // Récupérer tous les enseignements
     @GetMapping
-    public ResponseEntity<List<EnseignementFormateurDto>> findAllEnseignements() {
-        List<EnseignementFormateurDto> enseignements = enseignementService.findAllEnseignement();
+    public ResponseEntity<Page<EnseignementFormateurDto>> findAllEnseignements(Pageable pageable) {
+        Page<EnseignementFormateurDto> enseignements = enseignementService.findAllEnseignement(pageable);
         return new ResponseEntity<>(enseignements, HttpStatus.OK);
     }
 
@@ -100,24 +102,25 @@ public class EnseignementController {
 
     // Récupérer les enseignements archivés
     @GetMapping("/archived")
-    public ResponseEntity<List<EnseignementFormateurDto>> getArchivedEnseignements() {
-        List<EnseignementFormateurDto> archivedEnseignements = enseignementService.getArchivedEnseignements();
+    public ResponseEntity<Page<EnseignementFormateurDto>> getArchivedEnseignements(Pageable pageable) {
+        Page<EnseignementFormateurDto> archivedEnseignements = enseignementService.getArchivedEnseignements(pageable);
         return new ResponseEntity<>(archivedEnseignements, HttpStatus.OK);
     }
 
     // Récupérer les enseignements par formateur
     @GetMapping("/formateur/{formateurId}")
-    public ResponseEntity<List<EnseignementFormateurDto>> findByFormateurId(@PathVariable Long formateurId) {
-        List<EnseignementFormateurDto> enseignements = enseignementService.findByIdFormateur(formateurId);
+    public ResponseEntity<Page<EnseignementFormateurDto>> findByFormateurId(@PathVariable Long formateurId,Pageable pageable) {
+        Page<EnseignementFormateurDto> enseignements = enseignementService.findByIdFormateur(formateurId,pageable);
         return new ResponseEntity<>(enseignements, HttpStatus.OK);
     }
 
     @GetMapping("/filter")
-    public ResponseEntity<List<EnseignementFormateurDto>> filterEnseignements(
+    public ResponseEntity<Page<EnseignementFormateurDto>> filterEnseignements(
             @RequestParam(required = false) String statut,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
-        List<EnseignementFormateurDto> result = enseignementService.filterEnseignements(statut, startDate, endDate);
+            @RequestParam(required = false) String endDate,
+            Pageable pageable) {
+        Page<EnseignementFormateurDto> result = enseignementService.filterEnseignements(statut, startDate, endDate,pageable);
         return ResponseEntity.ok(result);
     }
 }

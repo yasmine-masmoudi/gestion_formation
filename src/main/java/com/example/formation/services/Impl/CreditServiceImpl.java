@@ -13,6 +13,8 @@ import com.example.formation.models.EnseignementEntity;
 import com.example.formation.services.fascade.CreditService;
 import com.example.formation.specifications.CreditSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -69,9 +71,9 @@ public class CreditServiceImpl implements CreditService {
     }
 
     @Override
-    public List<CreditResponseDto> getCreditsByFormateur(Long formateurId) {
-        List<CreditEntity> creditEntities = creditRepository.findByEnseignement_Formateur_Id(formateurId);
-        return creditEntities.stream().map(creditMapper::toDto).collect(Collectors.toList());
+    public Page<CreditResponseDto> getCreditsByFormateur(Long formateurId,Pageable pageable) {
+        Page<CreditEntity> creditEntities = creditRepository.findByEnseignement_Formateur_Id(formateurId, pageable);
+        return creditEntities.map(creditMapper::toDto);
     }
 
     @Override
@@ -80,18 +82,15 @@ public class CreditServiceImpl implements CreditService {
     }
 
     @Override
-    public List<CreditResponseDto> findAllCredits() {
-        return creditRepository.findAll().stream()
-                .map(creditMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<CreditResponseDto> findAllCredits(Pageable pageable) {
+        Page<CreditEntity> creditEntities = creditRepository.findAll(pageable);
+        return creditEntities.map(creditMapper::toDto);
     }
 
     @Override
-    public List<CreditResponseDto> getArchivedCredits() {
-        List<CreditEntity> archivedCredits = creditRepository.findByStatut("archivé");
-        return archivedCredits.stream()
-                .map(creditMapper::toDto)
-                .collect(Collectors.toList());
+    public Page<CreditResponseDto> getArchivedCredits(Pageable pageable) {
+        Page<CreditEntity> archivedCredits = creditRepository.findByStatut("archivé", pageable);
+        return archivedCredits.map(creditMapper::toDto);
     }
 
     @Override
@@ -129,16 +128,14 @@ public class CreditServiceImpl implements CreditService {
     }
 
     @Override
-    public List<CreditResponseDto> filterCredits(String statut, String type, String startDate, String endDate, Double montantComplet) {
+    public Page<CreditResponseDto> filterCredits(String statut, String type, String startDate, String endDate, Double montantComplet,Pageable pageable) {
         Specification<CreditEntity> spec = Specification.where(CreditSpecification.hasStatut(statut))
                 .and(CreditSpecification.hasType(type))
                 .and(CreditSpecification.hasDateCreationBetween(startDate, endDate))
                 .and(CreditSpecification.hasMontantComplet(montantComplet));
 
-        List<CreditEntity> credits = creditRepository.findAll(spec);
-        return credits.stream()
-                .map(creditMapper::toDto) // Utilisation du mapper pour convertir chaque entité en DTO
-                .collect(Collectors.toList());
+        Page<CreditEntity> credits = creditRepository.findAll(spec, pageable);
+        return credits.map(creditMapper::toDto);
     }
 
 }

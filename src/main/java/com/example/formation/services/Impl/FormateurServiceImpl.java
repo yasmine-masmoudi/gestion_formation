@@ -14,6 +14,8 @@ import com.example.formation.specifications.FormateurSpecification;
 import jakarta.persistence.EntityNotFoundException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -70,18 +72,16 @@ public class FormateurServiceImpl implements FormateurService {
     }
 
     @Override
-    public List<FormateurResponseDto> getAllFormateurs() {
-        return formateurDao.findAll().stream()
-                .map(formateurMapper::toFormateurResponseDto)
-                .collect(Collectors.toList());
+    public Page<FormateurResponseDto> getAllFormateurs(Pageable pageable) {
+        return formateurDao.findAll(pageable)
+                .map(formateurMapper::toFormateurResponseDto);
+
     }
 
     @Override
-    public List<FormateurResponseDto> getArchivedFormateurs() {
-        List<FormateurEntity> archivedFormateurs = formateurDao.findByStatut("archivé");
-        return archivedFormateurs.stream()
-                .map(formateurMapper::toFormateurResponseDto)
-                .collect(Collectors.toList());
+    public Page<FormateurResponseDto> getArchivedFormateurs(Pageable pageable) {
+        return formateurDao.findByStatut("archivé", pageable) // Utilisation de Pageable ici
+                .map(formateurMapper::toFormateurResponseDto);
     }
 
     @Override
@@ -90,7 +90,7 @@ public class FormateurServiceImpl implements FormateurService {
     }
 
     @Override
-    public List<FormateurResponseDto> filterFormateurs(String nom, String prenom, String numTel, String email, String specialite, String statut,String cin) {
+    public Page<FormateurResponseDto> filterFormateurs(String nom, String prenom, String numTel, String email, String specialite, String statut,String cin,Pageable pageable) {
         Specification<FormateurEntity> spec = Specification.where(nom != null ? FormateurSpecification.hasNom(nom) : null)
                 .and(prenom != null ? FormateurSpecification.hasPrenom(prenom) : null)
                 .and(numTel != null ? FormateurSpecification.hasNumTel(numTel) : null)
@@ -99,10 +99,8 @@ public class FormateurServiceImpl implements FormateurService {
                 .and(statut != null ? FormateurSpecification.hasStatut(statut) : null)
                 .and(cin != null ? FormateurSpecification.hasCin(cin) : null);
 
-        List<FormateurEntity> formateurs = formateurDao.findAll(spec);
-        return formateurs.stream()
-                .map(formateurMapper::toFormateurResponseDto) // Convertir chaque entité en DTO
-                .collect(Collectors.toList());
+        return formateurDao.findAll(spec, pageable) // Utilisation de Pageable ici
+                .map(formateurMapper::toFormateurResponseDto);
     }
 
 }

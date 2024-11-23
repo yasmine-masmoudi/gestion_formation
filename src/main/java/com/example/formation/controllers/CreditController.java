@@ -4,6 +4,8 @@ import com.example.formation.dto.CreditRequestDto;
 import com.example.formation.dto.CreditResponseDto;
 import com.example.formation.services.fascade.CreditService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -42,22 +44,22 @@ public class CreditController {
 
     // Get all credits by formateur ID
     @GetMapping("/formateur/{formateurId}")
-    public ResponseEntity<List<CreditResponseDto>> getCreditsByFormateur(@PathVariable("formateurId") Long formateurId) {
-        List<CreditResponseDto> credits = creditService.getCreditsByFormateur(formateurId);
+    public ResponseEntity<Page<CreditResponseDto>> getCreditsByFormateur(@PathVariable("formateurId") Long formateurId, Pageable pageable) {
+        Page<CreditResponseDto> credits = creditService.getCreditsByFormateur(formateurId,pageable);
         return ResponseEntity.ok(credits);
     }
 
     // Get all credits
     @GetMapping
-    public ResponseEntity<List<CreditResponseDto>> findAllCredits() {
-        List<CreditResponseDto> credits = creditService.findAllCredits();
+    public ResponseEntity<Page<CreditResponseDto>> findAllCredits(Pageable pageable) {
+        Page<CreditResponseDto> credits = creditService.findAllCredits(pageable);
         return ResponseEntity.ok(credits);
     }
 
     // Get all archived credits
     @GetMapping("/archived")
-    public ResponseEntity<List<CreditResponseDto>> getArchivedCredits() {
-        List<CreditResponseDto> archivedCredits = creditService.getArchivedCredits();
+    public ResponseEntity<Page<CreditResponseDto>> getArchivedCredits(Pageable pageable) {
+        Page<CreditResponseDto> archivedCredits = creditService.getArchivedCredits(pageable);
         return ResponseEntity.ok(archivedCredits);
     }
 
@@ -75,14 +77,15 @@ public class CreditController {
         return ResponseEntity.noContent().build();
     }
     @GetMapping("/filter")
-    public ResponseEntity<List<CreditResponseDto>> filterCredits(
+    public ResponseEntity<Page<CreditResponseDto>> filterCredits(
             @RequestParam(required = false) String statut,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) Double montantComplet) {
+            @RequestParam(required = false) Double montantComplet,
+            Pageable pageable) {
 
-        List<CreditResponseDto> result = creditService.filterCredits(statut, type, startDate, endDate, montantComplet);
+        Page<CreditResponseDto> result = creditService.filterCredits(statut, type, startDate, endDate, montantComplet,pageable);
         return ResponseEntity.ok(result);
     }
 
